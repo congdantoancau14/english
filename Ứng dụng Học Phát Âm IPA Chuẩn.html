@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPA Master VN - Học Phát Âm Tiếng Anh Chuẩn Quốc Tế</title>
+    <!-- Tải Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Inter & Noto Sans (hỗ trợ hiển thị ký hiệu IPA sắc nét) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans', 'sans-serif'],
+                        ipa: ['Noto Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn mượt mà */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+        
+        /* Hiệu ứng sóng âm khi đang phát tiếng */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 0.3; }
+            100% { transform: scale(0.85); opacity: 0.8; }
+        }
+        .speaking-active {
+            animation: pulse-ring 1.2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng trên cùng (Header) -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- Logo & Tên ứng dụng -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-ipa font-bold text-xl shadow-md">
+                        /ə/
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
+                            IPA Master VN
+                        </h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">44 Âm Chuẩn Quốc Tế (Anh - Mỹ)</p>
+                    </div>
+                </div>
+
+                <!-- Bộ điều khiển Giọng đọc, Tốc độ & Giao diện -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <!-- Chọn giọng Anh - Mỹ -->
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-700/70 p-1 rounded-xl border border-slate-200 dark:border-slate-600">
+                        <button id="btn-accent-us" onclick="setAccent('en-US')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-300 shadow-sm">
+                            🇺🇸 Mỹ (US)
+                        </button>
+                        <button id="btn-accent-gb" onclick="setAccent('en-GB')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900">
+                            🇬🇧 Anh (UK)
+                        </button>
+                    </div>
+
+                    <!-- Chọn tốc độ đọc -->
+                    <button id="btn-speed" onclick="toggleSpeed()" title="Thay đổi tốc độ phát âm" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-xs font-semibold transition-colors">
+                        <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <span id="speed-label">1.0x</span>
+                    </button>
+
+                    <!-- Nút chuyển Dark/Light Mode -->
+                    <button onclick="toggleTheme()" aria-label="Đổi giao diện sáng tối" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 transition-colors">
+                        <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh Tabs Điều hướng chính & Tiến độ -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pt-1 pb-3 gap-3 border-t border-slate-100 dark:border-slate-700/50">
+                <nav class="flex space-x-2" aria-label="Tabs">
+                    <button onclick="switchTab('chart')" id="tab-chart" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white shadow-sm transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                        Bảng 44 Âm IPA
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Luyện Nghe & Trắc Nghiệm
+                    </button>
+                </nav>
+
+                <!-- Thanh tiến độ học tập -->
+                <div class="flex items-center gap-3 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div class="text-xs font-medium text-slate-600 dark:text-slate-300">
+                        Đã thuộc: <span id="mastered-count" class="font-bold text-emerald-600 dark:text-emerald-400">0</span>/44
+                    </div>
+                    <div class="w-24 sm:w-32 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="mastered-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="text-xs font-medium text-slate-600 dark:text-slate-300 border-l border-slate-300 dark:border-slate-600 pl-3">
+                        Điểm Quiz: <span id="quiz-score-badge" class="font-bold text-blue-600 dark:text-blue-400">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thông báo Toast (Thay thế alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================== TAB 1: BẢNG PHIÊN ÂM IPA ==================== -->
+        <section id="view-chart" class="space-y-8">
+            
+            <!-- Thanh lọc nhanh & Chú thích màu sắc -->
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Lọc nhóm:</span>
+                    <button onclick="filterCategory('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">Tất cả (44)</button>
+                    <button onclick="filterCategory('monophthong')" data-filter="monophthong" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 hover:opacity-80">Nguyên âm đơn (12)</button>
+                    <button onclick="filterCategory('diphthong')" data-filter="diphthong" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300 hover:opacity-80">Nguyên âm đôi (8)</button>
+                    <button onclick="filterCategory('consonant')" data-filter="consonant" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 hover:opacity-80">Phụ âm (24)</button>
+                </div>
+
+                <!-- Chú thích Phụ âm Vô thanh / Hữu thanh -->
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                        <span><strong>Vô thanh</strong> (Không rung cổ họng)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                        <span><strong>Hữu thanh</strong> (Rung dây thanh quản)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. NGUYÊN ÂM ĐƠN (MONOPHTHONGS - 12 ÂM) -->
+            <div id="section-monophthong" class="ipa-section space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="w-2 h-6 rounded-full bg-amber-500"></span>
+                            1. Nguyên âm đơn (Monophthongs - 12 âm)
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Các nguyên âm giữ nguyên khẩu hình miệng từ đầu đến cuối khi phát âm. Ký hiệu <code class="font-bold text-amber-600 dark:text-amber-400">ː</code> biểu thị nguyên âm dài.</p>
+                    </div>
+                </div>
+                <div id="grid-monophthong" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+                    <!-- Thẻ âm được render bằng JS -->
+                </div>
+            </div>
+
+            <!-- 2. NGUYÊN ÂM ĐÔI (DIPHTHONGS - 8 ÂM) -->
+            <div id="section-diphthong" class="ipa-section space-y-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-orange-500"></span>
+                        2. Nguyên âm đôi (Diphthongs - 8 âm)
+                    </h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Sự kết hợp của hai nguyên âm đơn, khẩu hình miệng lướt mượt mà từ âm thứ nhất sang âm thứ hai.</p>
+                </div>
+                <div id="grid-diphthong" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    <!-- Thẻ âm được render bằng JS -->
+                </div>
+            </div>
+
+            <!-- 3. PHỤ ÂM (CONSONANTS - 24 ÂM) -->
+            <div id="section-consonant" class="ipa-section space-y-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-sky-500"></span>
+                        3. Phụ âm (Consonants - 24 âm)
+                    </h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Luồng hơi bị cản trở bởi môi, răng hoặc lưỡi. Các cặp âm đi liền nhau thường có cùng khẩu hình miệng, chỉ khác nhau ở độ rung cổ họng.</p>
+                </div>
+                <div id="grid-consonant" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+                    <!-- Thẻ âm được render bằng JS -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== TAB 2: LUYỆN NGHE & TRẮC NGHIỆM ==================== -->
+        <section id="view-quiz" class="hidden max-w-3xl mx-auto">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <!-- Header Quiz -->
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold">Thử Thách Nhận Diện Âm IPA</h2>
+                            <p class="text-blue-100 text-sm mt-1">Lắng nghe từ mẫu và chọn ký hiệu phiên âm chứa âm được gạch chân/nhấn mạnh.</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white/15 backdrop-blur-sm px-4 py-2 rounded-2xl">
+                            <div class="text-center">
+                                <div class="text-xs text-blue-100">Chuỗi đúng</div>
+                                <div id="quiz-streak" class="text-xl font-extrabold">0 🔥</div>
+                            </div>
+                            <div class="h-8 w-px bg-white/20"></div>
+                            <div class="text-center">
+                                <div class="text-xs text-blue-100">Tổng điểm</div>
+                                <div id="quiz-total-score" class="text-xl font-extrabold">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bộ lọc chế độ luyện tập -->
+                    <div class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-blue-100">Phạm vi câu hỏi:</span>
+                        <select id="quiz-mode-select" onchange="generateQuizQuestion()" class="bg-white/20 text-white text-xs font-semibold rounded-lg px-3 py-1.5 border border-white/30 focus:outline-none">
+                            <option value="all" class="text-slate-900">Tất cả 44 âm IPA</option>
+                            <option value="vowels" class="text-slate-900">Chỉ Nguyên âm (20 âm)</option>
+                            <option value="consonants" class="text-slate-900">Chỉ Phụ âm (24 âm)</option>
+                            <option value="confusing" class="text-slate-900">Cặp âm dễ nhầm lẫn (Minimal Pairs)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Khu vực câu hỏi -->
+                <div class="p-6 sm:p-8 text-center space-y-6">
+                    <div class="space-y-2">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300">
+                            Nghe từ vựng và chọn âm IPA tương ứng với phần in đậm
+                        </span>
+                        
+                        <!-- Nút phát âm thanh câu hỏi -->
+                        <div class="pt-3 flex flex-col items-center justify-center">
+                            <button onclick="playQuizAudio()" id="btn-quiz-play" class="group relative w-20 h-20 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-500/30 transition-all active:scale-95">
+                                <svg class="w-9 h-9 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                            <span class="text-xs text-slate-400 mt-2">Nhấn để nghe lại (hoặc phím Space)</span>
+                        </div>
+                    </div>
+
+                    <!-- Hiển thị từ vựng gợi ý -->
+                    <div class="bg-slate-50 dark:bg-slate-900/60 py-4 px-6 rounded-2xl border border-slate-200 dark:border-slate-700 inline-block min-w-[240px]">
+                        <div id="quiz-word-display" class="text-3xl sm:text-4xl font-extrabold tracking-wide text-slate-800 dark:text-white">
+                            sh<span class="text-blue-600 dark:text-blue-400 underline decoration-2 underline-offset-4">ee</span>p
+                        </div>
+                        <div id="quiz-word-meaning" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            (n) con cừu
+                        </div>
+                    </div>
+
+                    <!-- 4 Đáp án lựa chọn -->
+                    <div id="quiz-options" class="grid grid-cols-2 gap-3 sm:gap-4 max-w-lg mx-auto">
+                        <!-- Các nút đáp án được render bằng JS -->
+                    </div>
+
+                    <!-- Phản hồi kết quả & Nút tiếp theo -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-sm font-medium"></div>
+
+                    <div class="pt-2">
+                        <button id="btn-next-question" onclick="generateQuizQuestion()" class="hidden px-6 py-3 rounded-xl bg-slate-800 dark:bg-blue-600 hover:opacity-90 text-white font-semibold text-sm shadow-md transition-all inline-flex items-center gap-2">
+                            Câu tiếp theo
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL CHI TIẾT KHẨU HÌNH MIỆNG ==================== -->
+    <div id="ipa-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Nền mờ -->
+        <div onclick="closeModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+            <div class="relative transform overflow-hidden rounded-3xl bg-white dark:bg-slate-800 text-left shadow-2xl border border-slate-200 dark:border-slate-700 transition-all sm:my-8 w-full max-w-2xl">
+                
+                <!-- Header Modal -->
+                <div id="modal-header-bg" class="px-6 py-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div id="modal-symbol" class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center font-ipa text-4xl font-extrabold shadow-inner">
+                            /iː/
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span id="modal-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/20">Nguyên âm đơn dài</span>
+                                <span id="modal-voicing-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-400/30">Hữu thanh</span>
+                            </div>
+                            <h3 id="modal-title" class="text-xl font-bold mt-1">Âm /iː/ - Âm "i" dài</h3>
+                        </div>
+                    </div>
+
+                    <button onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Body Modal -->
+                <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                    
+                    <!-- Thanh công cụ nghe âm mẫu & Đánh dấu đã thuộc -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center gap-2">
+                            <button id="modal-btn-sound" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07l-1.41-1.41a3 3 0 0 0 0-4.24l1.41-1.42z"/></svg>
+                                Nghe âm mẫu
+                            </button>
+                            <span id="modal-sound-hint" class="text-xs text-slate-500 dark:text-slate-400 italic"></span>
+                        </div>
+
+                        <button id="modal-btn-master" onclick="toggleMasterCurrentSound()" class="px-4 py-2 rounded-xl border text-sm font-semibold flex items-center gap-2 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span id="modal-master-text">Đánh dấu đã thuộc</span>
+                        </button>
+                    </div>
+
+                    <!-- 1. Hướng dẫn khẩu hình miệng -->
+                    <div class="space-y-3">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Hướng dẫn khẩu hình miệng & Cách phát âm
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40">
+                                <div class="text-xs font-bold text-blue-600 dark:text-blue-400 mb-1">👄 Hình dáng môi</div>
+                                <p id="modal-lips" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40">
+                                <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">👅 Vị trí lưỡi</div>
+                                <p id="modal-tongue" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40">
+                                <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-1">🌬️ Luồng hơi & Dây thanh</div>
+                                <p id="modal-airflow" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Mẹo nhận diện mặt chữ (Spelling Patterns) -->
+                    <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/40">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1.5 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                            Dấu hiệu nhận biết mặt chữ (Spelling)
+                        </h4>
+                        <p id="modal-spelling" class="text-sm text-slate-700 dark:text-slate-200"></p>
+                    </div>
+
+                    <!-- 3. Từ vựng ví dụ bổ sung -->
+                    <div class="space-y-2.5">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">Từ vựng thực hành (Nhấn để nghe)</h4>
+                        <div id="modal-examples" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- Danh sách ví dụ render bằng JS -->
+                        </div>
+                    </div>
+
+                    <!-- 4. Cặp âm dễ nhầm lẫn (Minimal Pairs) -->
+                    <div id="modal-minimal-section" class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-rose-500 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                            So sánh cặp âm dễ nhầm lẫn (Minimal Pairs)
+                        </h4>
+                        <div id="modal-minimal-pairs" class="space-y-2">
+                            <!-- Minimal pairs render bằng JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
+            <p><strong>IPA Master VN</strong> — Công cụ hỗ trợ luyện phát âm tiếng Anh chuẩn Quốc tế miễn phí.</p>
+            <p>Sử dụng công nghệ Web Speech API tích hợp sẵn trên trình duyệt (Khuyên dùng Chrome, Edge hoặc Safari để có giọng đọc tự nhiên nhất).</p>
+        </div>
+    </footer>
+
+    <!-- ==================== DỮ LIỆU & LOGIC JAVASCRIPT ==================== -->
+    <script>
+        /**
+         * CƠ SỞ DỮ LIỆU ĐẦY ĐỦ 44 ÂM IPA CHUẨN ANH - MỸ
+         * Bao gồm:
+         * - 12 Nguyên âm đơn (monophthong)
+         * - 8 Nguyên âm đôi (diphthong)
+         * - 24 Phụ âm (consonant) với phân loại vô thanh (voiceless) / hữu thanh (voiced)
+         */
+        const IPA_DATA = [
+            // ================= 1. NGUYÊN ÂM ĐƠN (12 ÂM) =================
+            {
+                id: 'i_long', symbol: 'iː', category: 'monophthong', subType: 'Nguyên âm dài', voicing: 'voiced',
+                name: 'Âm "i" dài',
+                mainExample: { word: 'sheep', highlight: 'ee', ipa: '/ʃiːp/', meaning: 'con cừu' },
+                soundDemoWord: 'ee', soundHint: 'Kéo dài âm "i" như khi mỉm cười',
+                lips: 'Khóe miệng kéo sang hai bên như đang mỉm cười, môi hơi hé.',
+                tongue: 'Lưỡi đưa lên cao và hướng về phía trước, đầu lưỡi chạm nhẹ mặt trong răng dưới.',
+                airflow: 'Dây thanh quản rung, kéo dài hơi khoảng 1-1.5 giây.',
+                spelling: 'Thường gặp ở chữ: ee (see, tree), ea (eat, tea), ie (piece), e (me, these), ey (key).',
+                examples: [
+                    { word: 'see', ipa: '/siː/', meaning: 'nhìn thấy' },
+                    { word: 'beach', ipa: '/biːtʃ/', meaning: 'bãi biển' },
+                    { word: 'believe', ipa: '/bɪˈliːv/', meaning: 'tin tưởng' },
+                    { word: 'key', ipa: '/kiː/', meaning: 'chìa khóa' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɪ', word1: 'sheep', ipa1: '/ʃiːp/ (cừu)', word2: 'ship', ipa2: '/ʃɪp/ (tàu thủy)' },
+                    { compareSymbol: 'ɪ', word1: 'leave', ipa1: '/liːv/ (rời đi)', word2: 'live', ipa2: '/lɪv/ (sinh sống)' }
+                ]
+            },
+            {
+                id: 'i_short', symbol: 'ɪ', category: 'monophthong', subType: 'Nguyên âm ngắn', voicing: 'voiced',
+                name: 'Âm "i" ngắn',
+                mainExample: { word: 'ship', highlight: 'i', ipa: '/ʃɪp/', meaning: 'con tàu' },
+                soundDemoWord: 'sit', soundHint: 'Đọc ngắn, dứt khoát (lai giữa i và ê)',
+                lips: 'Môi mở tự nhiên, thả lỏng, không kéo căng sang hai bên như /iː/.',
+                tongue: 'Lưỡi hạ thấp hơn một chút so với /iː/, thả lỏng tự nhiên.',
+                airflow: 'Bật hơi ngắn và dứt khoát, dây thanh quản rung nhẹ.',
+                spelling: 'Thường gặp ở chữ: i (sit, fish, big), y (gym, system), e (pretty, English).',
+                examples: [
+                    { word: 'sit', ipa: '/sɪt/', meaning: 'ngồi' },
+                    { word: 'fish', ipa: '/fɪʃ/', meaning: 'con cá' },
+                    { word: 'busy', ipa: '/ˈbɪzi/', meaning: 'bận rộn' },
+                    { word: 'music', ipa: '/ˈmjuːzɪk/', meaning: 'âm nhạc' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'iː', word1: 'sit', ipa1: '/sɪt/ (ngồi)', word2: 'seat', ipa2: '/siːt/ (chỗ ngồi)' },
+                    { compareSymbol: 'e', word1: 'pin', ipa1: '/pɪn/ (cái ghim)', word2: 'pen', ipa2: '/pen/ (cây bút)' }
+                ]
+            },
+            {
+                id: 'u_short', symbol: 'ʊ', category: 'monophthong', subType: 'Nguyên âm ngắn', voicing: 'voiced',
+                name: 'Âm "u" ngắn',
+                mainExample: { word: 'book', highlight: 'oo', ipa: '/bʊk/', meaning: 'quyển sách' },
+                soundDemoWord: 'put', soundHint: 'Đọc ngắn, gọn (lai nhẹ giữa u và ư)',
+                lips: 'Môi hơi tròn nhẹ và đưa ra trước một chút, thả lỏng cơ môi.',
+                tongue: 'Phần cuống lưỡi nâng lên cao về phía ngạc mềm, đầu lưỡi thả lỏng.',
+                airflow: 'Âm ngắn, dứt khoát, dây thanh rung.',
+                spelling: 'Thường gặp ở chữ: oo (book, look, good), u (put, push, full), ou (could, would).',
+                examples: [
+                    { word: 'good', ipa: '/ɡʊd/', meaning: 'tốt' },
+                    { word: 'put', ipa: '/pʊt/', meaning: 'đặt, để' },
+                    { word: 'woman', ipa: '/ˈwʊmən/', meaning: 'phụ nữ' },
+                    { word: 'could', ipa: '/kʊd/', meaning: 'có thể' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'uː', word1: 'pull', ipa1: '/pʊl/ (kéo)', word2: 'pool', ipa2: '/puːl/ (hồ bơi)' },
+                    { compareSymbol: 'uː', word1: 'full', ipa1: '/fʊl/ (đầy)', word2: 'fool', ipa2: '/fuːl/ (kẻ ngốc)' }
+                ]
+            },
+            {
+                id: 'u_long', symbol: 'uː', category: 'monophthong', subType: 'Nguyên âm dài', voicing: 'voiced',
+                name: 'Âm "u" dài',
+                mainExample: { word: 'moon', highlight: 'oo', ipa: '/muːn/', meaning: 'mặt trăng' },
+                soundDemoWord: 'too', soundHint: 'Chu tròn môi và kéo dài âm "u"',
+                lips: 'Môi chu tròn nhỏ và nhô rõ về phía trước như đang huýt sáo.',
+                tongue: 'Cuống lưỡi nâng cao sát ngạc mềm, lưỡi kéo lùi về phía sau.',
+                airflow: 'Kéo dài luồng hơi đều đặn, dây thanh quản rung.',
+                spelling: 'Thường gặp ở chữ: oo (food, cool), u (blue, rule), ew (new, flew), ou (group, soup).',
+                examples: [
+                    { word: 'food', ipa: '/fuːd/', meaning: 'thức ăn' },
+                    { word: 'blue', ipa: '/bluː/', meaning: 'màu xanh dương' },
+                    { word: 'student', ipa: '/ˈstjuːdnt/', meaning: 'học sinh' },
+                    { word: 'fruit', ipa: '/fruːt/', meaning: 'trái cây' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ʊ', word1: 'suit', ipa1: '/suːt/ (bộ vest)', word2: 'soot', ipa2: '/sʊt/ (bồ hóng)' },
+                    { compareSymbol: 'ʊ', word1: 'Luke', ipa1: '/luːk/ (tên riêng)', word2: 'look', ipa2: '/lʊk/ (nhìn)' }
+                ]
+            },
+            {
+                id: 'e_short', symbol: 'e', category: 'monophthong', subType: 'Nguyên âm ngắn', voicing: 'voiced',
+                name: 'Âm "e" thường',
+                mainExample: { word: 'bed', highlight: 'e', ipa: '/bed/', meaning: 'cái giường' },
+                soundDemoWord: 'ten', soundHint: 'Đọc giống âm "e" tiếng Việt nhưng gọn hơn',
+                lips: 'Môi mở rộng vừa phải tự nhiên, không căng.',
+                tongue: 'Lưỡi đặt ở độ cao trung bình, đầu lưỡi chạm nhẹ mặt trong răng cửa dưới.',
+                airflow: 'Phát âm ngắn, gọn, dây thanh rung.',
+                spelling: 'Thường gặp ở chữ: e (pen, red, ten), ea (head, bread, weather), a (many, any).',
+                examples: [
+                    { word: 'pen', ipa: '/pen/', meaning: 'cây bút' },
+                    { word: 'head', ipa: '/hed/', meaning: 'cái đầu' },
+                    { word: 'friend', ipa: '/frend/', meaning: 'bạn bè' },
+                    { word: 'many', ipa: '/ˈmeni/', meaning: 'nhiều' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'æ', word1: 'men', ipa1: '/men/ (những người đàn ông)', word2: 'man', ipa2: '/mæn/ (người đàn ông)' },
+                    { compareSymbol: 'æ', word1: 'bed', ipa1: '/bed/ (cái giường)', word2: 'bad', ipa2: '/bæd/ (tệ, xấu)' }
+                ]
+            },
+            {
+                id: 'schwa', symbol: 'ə', category: 'monophthong', subType: 'Nguyên âm ngắn (Schwa)', voicing: 'voiced',
+                name: 'Âm "ơ" ngắn (Schwa)',
+                mainExample: { word: 'teacher', highlight: 'er', ipa: '/ˈtiːtʃə(r)/', meaning: 'giáo viên' },
+                soundDemoWord: 'about', soundHint: 'Âm phổ biến nhất tiếng Anh, đọc cực nhẹ như "ơ"',
+                lips: 'Môi thả lỏng hoàn toàn, hé mở rất nhẹ.',
+                tongue: 'Lưỡi nằm ở vị trí trung tâm, thả lỏng tự nhiên nhất trong khoang miệng.',
+                airflow: 'Âm lướt rất nhẹ, không bao giờ mang trọng âm.',
+                spelling: 'Có thể xuất hiện ở mọi nguyên âm không nhấn trọng âm: a (about), o (today), er (teacher), our (colour).',
+                examples: [
+                    { word: 'about', ipa: '/əˈbaʊt/', meaning: 'về, khoảng' },
+                    { word: 'banana', ipa: '/bəˈnɑːnə/', meaning: 'quả chuối' },
+                    { word: 'doctor', ipa: '/ˈdɒktə(r)/', meaning: 'bác sĩ' },
+                    { word: 'police', ipa: '/pəˈliːs/', meaning: 'cảnh sát' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɜː', word1: 'forward', ipa1: '/ˈfɔːwəd/ (tiến lên)', word2: 'word', ipa2: '/wɜːd/ (từ vựng)' }
+                ]
+            },
+            {
+                id: 'er_long', symbol: 'ɜː', category: 'monophthong', subType: 'Nguyên âm dài', voicing: 'voiced',
+                name: 'Âm "ơ" dài',
+                mainExample: { word: 'bird', highlight: 'ir', ipa: '/bɜːd/', meaning: 'con chim' },
+                soundDemoWord: 'her', soundHint: 'Kéo dài âm "ơ", giọng Mỹ có uốn nhẹ đầu lưỡi',
+                lips: 'Môi mở vừa phải, hơi chu nhẹ ở giọng Mỹ.',
+                tongue: 'Lưỡi nâng ở mức trung bình; với giọng Mỹ /ɜːr/, đầu lưỡi hơi cong lên nhưng không chạm vòm miệng.',
+                airflow: 'Kéo dài hơi, dây thanh quản rung rõ.',
+                spelling: 'Thường gặp ở chữ: ir (girl, bird), ur (nurse, turn), er (her, person), ear (learn, earth), or (work, world).',
+                examples: [
+                    { word: 'girl', ipa: '/ɡɜːl/', meaning: 'cô gái' },
+                    { word: 'work', ipa: '/wɜːk/', meaning: 'làm việc' },
+                    { word: 'learn', ipa: '/lɜːn/', meaning: 'học tập' },
+                    { word: 'nurse', ipa: '/nɜːs/', meaning: 'y tá' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɔː', word1: 'bird', ipa1: '/bɜːd/ (con chim)', word2: 'bored', ipa2: '/bɔːd/ (buồn chán)' },
+                    { compareSymbol: 'e', word1: 'turn', ipa1: '/tɜːn/ (xoay, lượt)', word2: 'ten', ipa2: '/ten/ (số 10)' }
+                ]
+            },
+            {
+                id: 'o_long', symbol: 'ɔː', category: 'monophthong', subType: 'Nguyên âm dài', voicing: 'voiced',
+                name: 'Âm "o" dài',
+                mainExample: { word: 'door', highlight: 'oor', ipa: '/dɔː(r)/', meaning: 'cánh cửa' },
+                soundDemoWord: 'law', soundHint: 'Tròn môi và kéo dài âm "o"',
+                lips: 'Môi tròn và hơi chu về phía trước, khẩu hình căng vừa phải.',
+                tongue: 'Lưỡi kéo lùi về phía sau, cuống lưỡi hơi nâng lên.',
+                airflow: 'Kéo dài hơi đều đặn, dây thanh rung.',
+                spelling: 'Thường gặp ở chữ: or (sport, short), al (ball, call), aw (saw, law), au (daughter), oor (floor).',
+                examples: [
+                    { word: 'ball', ipa: '/bɔːl/', meaning: 'quả bóng' },
+                    { word: 'water', ipa: '/ˈwɔːtə(r)/', meaning: 'nước' },
+                    { word: 'morning', ipa: '/ˈmɔːnɪŋ/', meaning: 'buổi sáng' },
+                    { word: 'saw', ipa: '/sɔː/', meaning: 'đã nhìn thấy' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɒ', word1: 'sport', ipa1: '/spɔːt/ (thể thao)', word2: 'spot', ipa2: '/spɒt/ (đốm, điểm)' },
+                    { compareSymbol: 'ɜː', word1: 'walk', ipa1: '/wɔːk/ (đi bộ)', word2: 'work', ipa2: '/wɜːk/ (làm việc)' }
+                ]
+            },
+            {
+                id: 'ae_ash', symbol: 'æ', category: 'monophthong', subType: 'Nguyên âm ngắn (A bẹt)', voicing: 'voiced',
+                name: 'Âm "a" bẹt (lai a và e)',
+                mainExample: { word: 'cat', highlight: 'a', ipa: '/kæt/', meaning: 'con mèo' },
+                soundDemoWord: 'cat', soundHint: 'Mở rộng miệng theo chiều ngang như sắp đọc "a" nhưng lại phát ra "e"',
+                lips: 'Miệng mở rộng, khóe miệng kéo căng sang hai bên.',
+                tongue: 'Lưỡi hạ rất thấp sát sàn miệng, đầu lưỡi chạm mặt trong răng dưới.',
+                airflow: 'Âm phát ra vang, ngắn và dứt khoát, dây thanh rung.',
+                spelling: 'Hầu hết xuất hiện ở chữ: a trong âm tiết đóng (cat, man, apple, happy, black).',
+                examples: [
+                    { word: 'apple', ipa: '/ˈæpl/', meaning: 'quả táo' },
+                    { word: 'happy', ipa: '/ˈhæpi/', meaning: 'hạnh phúc' },
+                    { word: 'man', ipa: '/mæn/', meaning: 'người đàn ông' },
+                    { word: 'black', ipa: '/blæk/', meaning: 'màu đen' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'e', word1: 'bad', ipa1: '/bæd/ (tệ)', word2: 'bed', ipa2: '/bed/ (cái giường)' },
+                    { compareSymbol: 'ʌ', word1: 'cap', ipa1: '/kæp/ (mũ lưỡi trai)', word2: 'cup', ipa2: '/kʌp/ (cái cốc)' }
+                ]
+            },
+            {
+                id: 'u_caret', symbol: 'ʌ', category: 'monophthong', subType: 'Nguyên âm ngắn', voicing: 'voiced',
+                name: 'Âm "ă" ngắn',
+                mainExample: { word: 'cup', highlight: 'u', ipa: '/kʌp/', meaning: 'cái cốc' },
+                soundDemoWord: 'up', soundHint: 'Đọc ngắn, bật gọn như âm "ă" tiếng Việt',
+                lips: 'Môi mở tự nhiên, không tròn môi, thả lỏng.',
+                tongue: 'Lưỡi đặt thấp ở vị trí trung tâm, hơi lùi về sau một chút.',
+                airflow: 'Bật hơi ngắn, dứt khoát từ cuống họng, dây thanh rung.',
+                spelling: 'Thường gặp ở chữ: u (sun, bus, cup), o (love, mother, money), ou (country, young).',
+                examples: [
+                    { word: 'sun', ipa: '/sʌn/', meaning: 'mặt trời' },
+                    { word: 'love', ipa: '/lʌv/', meaning: 'tình yêu' },
+                    { word: 'money', ipa: '/ˈmʌni/', meaning: 'tiền bạc' },
+                    { word: 'young', ipa: '/jʌŋ/', meaning: 'trẻ tuổi' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'æ', word1: 'cut', ipa1: '/kʌt/ (cắt)', word2: 'cat', ipa2: '/kæt/ (con mèo)' },
+                    { compareSymbol: 'ɑː', word1: 'hut', ipa1: '/hʌt/ (túp lều)', word2: 'heart', ipa2: '/hɑːt/ (trái tim)' }
+                ]
+            },
+            {
+                id: 'a_long', symbol: 'ɑː', category: 'monophthong', subType: 'Nguyên âm dài', voicing: 'voiced',
+                name: 'Âm "a" dài',
+                mainExample: { word: 'car', highlight: 'ar', ipa: '/kɑː(r)/', meaning: 'xe ô tô' },
+                soundDemoWord: 'father', soundHint: 'Mở rộng khoang miệng và kéo dài âm "a" trầm',
+                lips: 'Miệng mở rộng tự nhiên theo chiều dọc (như khi bác sĩ khám họng).',
+                tongue: 'Lưỡi hạ thấp và kéo lùi về phía sau khoang miệng.',
+                airflow: 'Kéo dài luồng hơi trầm ấm, dây thanh quản rung.',
+                spelling: 'Thường gặp ở chữ: ar (car, star, park), a (father, glass, dance - giọng Anh), al (calm, half).',
+                examples: [
+                    { word: 'star', ipa: '/stɑː(r)/', meaning: 'ngôi sao' },
+                    { word: 'father', ipa: '/ˈfɑːðə(r)/', meaning: 'người cha' },
+                    { word: 'heart', ipa: '/hɑːt/', meaning: 'trái tim' },
+                    { word: 'park', ipa: '/pɑːk/', meaning: 'công viên' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ʌ', word1: 'march', ipa1: '/mɑːtʃ/ (tháng 3)', word2: 'much', ipa2: '/mʌtʃ/ (nhiều)' },
+                    { compareSymbol: 'æ', word1: 'heart', ipa1: '/hɑːt/ (trái tim)', word2: 'hat', ipa2: '/hæt/ (cái mũ)' }
+                ]
+            },
+            {
+                id: 'o_short', symbol: 'ɒ', category: 'monophthong', subType: 'Nguyên âm ngắn', voicing: 'voiced',
+                name: 'Âm "o" ngắn',
+                mainExample: { word: 'dog', highlight: 'o', ipa: '/dɒɡ/', meaning: 'con chó' },
+                soundDemoWord: 'hot', soundHint: 'Đọc ngắn, dứt khoát (Giọng Mỹ thường đọc gần giống /ɑː/)',
+                lips: 'Môi hơi tròn và mở rộng vừa phải.',
+                tongue: 'Lưỡi hạ thấp và lùi về phía sau.',
+                airflow: 'Phát âm ngắn, dứt khoát, dây thanh rung.',
+                spelling: 'Thường gặp ở chữ: o (hot, box, clock, stop), a sau w/qu (wash, watch, want).',
+                examples: [
+                    { word: 'hot', ipa: '/hɒt/', meaning: 'nóng' },
+                    { word: 'clock', ipa: '/klɒk/', meaning: 'đồng hồ treo tường' },
+                    { word: 'want', ipa: '/wɒnt/', meaning: 'muốn' },
+                    { word: 'coffee', ipa: '/ˈkɒfi/', meaning: 'cà phê' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɔː', word1: 'cot', ipa1: '/kɒt/ (cũi trẻ em)', word2: 'caught', ipa2: '/kɔːt/ (đã bắt được)' },
+                    { compareSymbol: 'ʌ', word1: 'lock', ipa1: '/lɒk/ (ổ khóa)', word2: 'luck', ipa2: '/lʌk/ (may mắn)' }
+                ]
+            },
+
+            // ================= 2. NGUYÊN ÂM ĐÔI (8 ÂM) =================
+            {
+                id: 'dip_ia', symbol: 'ɪə', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /ɪə/',
+                mainExample: { word: 'here', highlight: 'ere', ipa: '/hɪə(r)/', meaning: 'ở đây' },
+                soundDemoWord: 'ear', soundHint: 'Lướt từ /ɪ/ sang /ə/ (i-ơ)',
+                lips: 'Bắt đầu môi hơi kéo ngang (/ɪ/), sau đó thả lỏng tự nhiên (/ə/).',
+                tongue: 'Lưỡi từ vị trí cao phía trước lùi dần về vị trí trung tâm thả lỏng.',
+                airflow: 'Âm /ɪ/ đọc rõ hơn, lướt nhẹ sang /ə/, dây thanh rung.',
+                spelling: 'Thường gặp ở: ear (ear, near, clear), eer (beer, deer), ere (here).',
+                examples: [
+                    { word: 'near', ipa: '/nɪə(r)/', meaning: 'gần' },
+                    { word: 'beer', ipa: '/bɪə(r)/', meaning: 'bia' },
+                    { word: 'clear', ipa: '/klɪə(r)/', meaning: 'rõ ràng' },
+                    { word: 'idea', ipa: '/aɪˈdɪə/', meaning: 'ý tưởng' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'eə', word1: 'here', ipa1: '/hɪə(r)/ (ở đây)', word2: 'hair', ipa2: '/heə(r)/ (mái tóc)' },
+                    { compareSymbol: 'eə', word1: 'beer', ipa1: '/bɪə(r)/ (bia)', word2: 'bear', ipa2: '/beə(r)/ (con gấu)' }
+                ]
+            },
+            {
+                id: 'dip_ei', symbol: 'eɪ', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /eɪ/',
+                mainExample: { word: 'face', highlight: 'a', ipa: '/feɪs/', meaning: 'khuôn mặt' },
+                soundDemoWord: 'day', soundHint: 'Lướt từ /e/ sang /ɪ/ (ê-i)',
+                lips: 'Môi mở vừa phải ở /e/, sau đó hơi kéo nhẹ sang hai bên ở /ɪ/.',
+                tongue: 'Lưỡi nâng dần từ độ cao trung bình lên cao về phía trước.',
+                airflow: 'Âm /e/ mạnh hơn và kéo dài hơn /ɪ/, dây thanh rung.',
+                spelling: 'Thường gặp ở: a_e (make, cake, name), ai (rain, train), ay (day, play), ey (they, grey).',
+                examples: [
+                    { word: 'day', ipa: '/deɪ/', meaning: 'ngày' },
+                    { word: 'rain', ipa: '/reɪn/', meaning: 'cơn mưa' },
+                    { word: 'make', ipa: '/meɪk/', meaning: 'làm, chế tạo' },
+                    { word: 'great', ipa: '/ɡreɪt/', meaning: 'tuyệt vời' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'e', word1: 'late', ipa1: '/leɪt/ (muộn)', word2: 'let', ipa2: '/let/ (cho phép)' },
+                    { compareSymbol: 'aɪ', word1: 'lake', ipa1: '/leɪk/ (cái hồ)', word2: 'like', ipa2: '/laɪk/ (thích)' }
+                ]
+            },
+            {
+                id: 'dip_ua', symbol: 'ʊə', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /ʊə/',
+                mainExample: { word: 'tour', highlight: 'our', ipa: '/tʊə(r)/', meaning: 'chuyến du lịch' },
+                soundDemoWord: 'poor', soundHint: 'Lướt từ /ʊ/ sang /ə/ (u-ơ)',
+                lips: 'Bắt đầu hơi tròn môi (/ʊ/), sau đó mở thả lỏng tự nhiên (/ə/).',
+                tongue: 'Lưỡi di chuyển từ vị trí cao phía sau về trung tâm khoang miệng.',
+                airflow: 'Lướt liền mạch từ /ʊ/ sang /ə/, dây thanh rung.',
+                spelling: 'Thường gặp ở: our (tour, tourist), oor (poor), ure (sure, cure).',
+                examples: [
+                    { word: 'poor', ipa: '/pʊə(r)/', meaning: 'nghèo khó' },
+                    { word: 'sure', ipa: '/ʃʊə(r)/', meaning: 'chắc chắn' },
+                    { word: 'tourist', ipa: '/ˈtʊərɪst/', meaning: 'khách du lịch' },
+                    { word: 'cure', ipa: '/kjʊə(r)/', meaning: 'chữa trị' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɔː', word1: 'poor', ipa1: '/pʊə(r)/ (nghèo)', word2: 'pour', ipa2: '/pɔː(r)/ (rót, đổ)' }
+                ]
+            },
+            {
+                id: 'dip_oi', symbol: 'ɔɪ', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /ɔɪ/',
+                mainExample: { word: 'boy', highlight: 'oy', ipa: '/bɔɪ/', meaning: 'cậu bé' },
+                soundDemoWord: 'toy', soundHint: 'Lướt từ /ɔ/ sang /ɪ/ (o-i)',
+                lips: 'Bắt đầu tròn môi rõ (/ɔ/), sau đó giãn sang hai bên (/ɪ/).',
+                tongue: 'Lưỡi từ vị trí thấp phía sau đẩy nhanh lên cao phía trước.',
+                airflow: 'Âm đầu rõ, lướt mượt sang âm sau, dây thanh rung.',
+                spelling: 'Thường gặp ở: oi (coin, voice, oil), oy (boy, toy, enjoy).',
+                examples: [
+                    { word: 'coin', ipa: '/kɔɪn/', meaning: 'đồng xu' },
+                    { word: 'voice', ipa: '/vɔɪs/', meaning: 'giọng nói' },
+                    { word: 'enjoy', ipa: '/ɪnˈdʒɔɪ/', meaning: 'tận hưởng' },
+                    { word: 'noise', ipa: '/nɔɪz/', meaning: 'tiếng ồn' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'aɪ', word1: 'boy', ipa1: '/bɔɪ/ (cậu bé)', word2: 'buy', ipa2: '/baɪ/ (mua)' }
+                ]
+            },
+            {
+                id: 'dip_ou', symbol: 'əʊ', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /əʊ/ (Mỹ: /oʊ/)',
+                mainExample: { word: 'go', highlight: 'o', ipa: '/ɡəʊ/', meaning: 'đi' },
+                soundDemoWord: 'no', soundHint: 'Lướt từ /ə/ (hoặc /o/) sang /ʊ/ (ơ-u / ô-u)',
+                lips: 'Môi thả lỏng ban đầu rồi khép tròn dần lại ở cuối âm.',
+                tongue: 'Lưỡi lùi dần về phía sau và nâng nhẹ cuống lưỡi.',
+                airflow: 'Âm chuyển mượt mà, tròn môi ở cuối, dây thanh rung.',
+                spelling: 'Thường gặp ở: o (go, no, open), o_e (home, phone), oa (boat, road), ow (know, slow).',
+                examples: [
+                    { word: 'home', ipa: '/həʊm/', meaning: 'nhà' },
+                    { word: 'boat', ipa: '/bəʊt/', meaning: 'con thuyền' },
+                    { word: 'know', ipa: '/nəʊ/', meaning: 'biết' },
+                    { word: 'phone', ipa: '/fəʊn/', meaning: 'điện thoại' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɔː', word1: 'coat', ipa1: '/kəʊt/ (áo khoác)', word2: 'caught', ipa2: '/kɔːt/ (bắt được)' },
+                    { compareSymbol: 'aʊ', word1: 'know', ipa1: '/nəʊ/ (biết)', word2: 'now', ipa2: '/naʊ/ (bây giờ)' }
+                ]
+            },
+            {
+                id: 'dip_ea', symbol: 'eə', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /eə/',
+                mainExample: { word: 'hair', highlight: 'air', ipa: '/heə(r)/', meaning: 'mái tóc' },
+                soundDemoWord: 'air', soundHint: 'Lướt từ /e/ sang /ə/ (e-ơ)',
+                lips: 'Môi mở vừa phải tự nhiên, thả lỏng dần về cuối âm.',
+                tongue: 'Lưỡi từ phía trước lùi nhẹ về trung tâm khoang miệng.',
+                airflow: 'Âm /e/ mở rõ, lướt nhẹ sang /ə/, dây thanh rung.',
+                spelling: 'Thường gặp ở: air (hair, chair, airport), are (care, share), ear (wear, bear).',
+                examples: [
+                    { word: 'chair', ipa: '/tʃeə(r)/', meaning: 'cái ghế' },
+                    { word: 'care', ipa: '/keə(r)/', meaning: 'quan tâm' },
+                    { word: 'wear', ipa: '/weə(r)/', meaning: 'mặc, đội' },
+                    { word: 'parents', ipa: '/ˈpeərənts/', meaning: 'cha mẹ' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɪə', word1: 'hair', ipa1: '/heə(r)/ (tóc)', word2: 'here', ipa2: '/hɪə(r)/ (ở đây)' }
+                ]
+            },
+            {
+                id: 'dip_ai', symbol: 'aɪ', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /aɪ/',
+                mainExample: { word: 'my', highlight: 'y', ipa: '/maɪ/', meaning: 'của tôi' },
+                soundDemoWord: 'eye', soundHint: 'Lướt từ /a/ sang /ɪ/ (a-i)',
+                lips: 'Bắt đầu mở rộng miệng (/a/), sau đó khép nhẹ và kéo sang hai bên (/ɪ/).',
+                tongue: 'Lưỡi hạ thấp ở đầu âm rồi nâng cao nhanh về phía trước.',
+                airflow: 'Âm /a/ mở to rõ ràng, lướt nhanh sang /ɪ/, dây thanh rung.',
+                spelling: 'Thường gặp ở: i_e (like, time, five), y (my, fly, sky), igh (night, light, high), ie (pie, lie).',
+                examples: [
+                    { word: 'time', ipa: '/taɪm/', meaning: 'thời gian' },
+                    { word: 'night', ipa: '/naɪt/', meaning: 'ban đêm' },
+                    { word: 'fly', ipa: '/flaɪ/', meaning: 'bay' },
+                    { word: 'buy', ipa: '/baɪ/', meaning: 'mua' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'eɪ', word1: 'white', ipa1: '/waɪt/ (màu trắng)', word2: 'wait', ipa2: '/weɪt/ (chờ đợi)' }
+                ]
+            },
+            {
+                id: 'dip_au', symbol: 'aʊ', category: 'diphthong', subType: 'Nguyên âm đôi', voicing: 'voiced',
+                name: 'Âm đôi /aʊ/',
+                mainExample: { word: 'cow', highlight: 'ow', ipa: '/kaʊ/', meaning: 'con bò' },
+                soundDemoWord: 'out', soundHint: 'Lướt từ /a/ sang /ʊ/ (a-u)',
+                lips: 'Bắt đầu mở rộng miệng (/a/), sau đó chu tròn môi lại (/ʊ/).',
+                tongue: 'Lưỡi hạ thấp rồi lùi về phía sau và nâng cuống lưỡi.',
+                airflow: 'Chuyển mượt từ mở rộng sang tròn môi, dây thanh rung.',
+                spelling: 'Thường gặp ở: ou (house, out, mouth, cloud), ow (now, cow, brown, town).',
+                examples: [
+                    { word: 'house', ipa: '/haʊs/', meaning: 'ngôi nhà' },
+                    { word: 'now', ipa: '/naʊ/', meaning: 'bây giờ' },
+                    { word: 'brown', ipa: '/braʊn/', meaning: 'màu nâu' },
+                    { word: 'mouth', ipa: '/maʊθ/', meaning: 'cái miệng' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'əʊ', word1: 'town', ipa1: '/taʊn/ (thị trấn)', word2: 'tone', ipa2: '/təʊn/ (giọng điệu)' }
+                ]
+            },
+
+            // ================= 3. PHỤ ÂM (24 ÂM - XẾP THEO CẶP VÔ THANH / HỮU THANH) =================
+            {
+                id: 'cons_p', symbol: 'p', category: 'consonant', subType: 'Âm bật môi (Plosive)', voicing: 'voiceless',
+                name: 'Âm /p/ vô thanh',
+                mainExample: { word: 'pen', highlight: 'p', ipa: '/pen/', meaning: 'cây bút' },
+                soundDemoWord: 'pay', soundHint: 'Mím chặt hai môi và bật luồng hơi mạnh (không rung cổ họng)',
+                lips: 'Hai môi mím chặt giữ hơi, sau đó mở đột ngột để bật hơi ra ngoài.',
+                tongue: 'Lưỡi thả lỏng tự nhiên ở đáy khoang miệng.',
+                airflow: 'Bật hơi mạnh (có thể làm rung tờ giấy đặt trước miệng), dây thanh KHÔNG rung.',
+                spelling: 'Chữ p (pen, map, happy, stop). Lưu ý: p câm trong psychology, receipt.',
+                examples: [
+                    { word: 'pig', ipa: '/pɪɡ/', meaning: 'con lợn' },
+                    { word: 'apple', ipa: '/ˈæpl/', meaning: 'quả táo' },
+                    { word: 'stop', ipa: '/stɒp/', meaning: 'dừng lại' },
+                    { word: 'paper', ipa: '/ˈpeɪpə(r)/', meaning: 'tờ giấy' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'b', word1: 'pig', ipa1: '/pɪɡ/ (con lợn)', word2: 'big', ipa2: '/bɪɡ/ (to lớn)' },
+                    { compareSymbol: 'b', word1: 'park', ipa1: '/pɑːk/ (công viên)', word2: 'bark', ipa2: '/bɑːk/ (tiếng chó sủa)' }
+                ]
+            },
+            {
+                id: 'cons_b', symbol: 'b', category: 'consonant', subType: 'Âm bật môi (Plosive)', voicing: 'voiced',
+                name: 'Âm /b/ hữu thanh',
+                mainExample: { word: 'book', highlight: 'b', ipa: '/bʊk/', meaning: 'quyển sách' },
+                soundDemoWord: 'boy', soundHint: 'Khẩu hình giống /p/ nhưng làm rung dây thanh quản',
+                lips: 'Hai môi mím chặt rồi mở ra nhanh chóng.',
+                tongue: 'Lưỡi thả lỏng tự nhiên.',
+                airflow: 'Luồng hơi bật ra nhẹ hơn /p/, dây thanh quản RUNG rõ.',
+                spelling: 'Chữ b (book, baby, job). Lưu ý: b câm trong climb, comb, debt.',
+                examples: [
+                    { word: 'baby', ipa: '/ˈbeɪbi/', meaning: 'em bé' },
+                    { word: 'bag', ipa: '/bæɡ/', meaning: 'cái túi' },
+                    { word: 'job', ipa: '/dʒɒb/', meaning: 'công việc' },
+                    { word: 'table', ipa: '/ˈteɪbl/', meaning: 'cái bàn' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'p', word1: 'bear', ipa1: '/beə(r)/ (con gấu)', word2: 'pear', ipa2: '/peə(r)/ (quả lê)' }
+                ]
+            },
+            {
+                id: 'cons_t', symbol: 't', category: 'consonant', subType: 'Âm bật lợi (Plosive)', voicing: 'voiceless',
+                name: 'Âm /t/ vô thanh',
+                mainExample: { word: 'tea', highlight: 't', ipa: '/tiː/', meaning: 'trà' },
+                soundDemoWord: 'ten', soundHint: 'Đầu lưỡi chạm chân răng trên và bật hơi sắc nét',
+                lips: 'Môi mở tự nhiên theo nguyên âm đi kèm.',
+                tongue: 'Đầu lưỡi nâng lên chạm chặt vào phần lợi (nướu) ngay sau răng cửa trên, rồi hạ nhanh.',
+                airflow: 'Bật hơi mạnh, sắc gọn, dây thanh KHÔNG rung.',
+                spelling: 'Chữ t (tea, ten, cat), ed sau âm vô thanh (worked, stopped).',
+                examples: [
+                    { word: 'time', ipa: '/taɪm/', meaning: 'thời gian' },
+                    { word: 'table', ipa: '/ˈteɪbl/', meaning: 'cái bàn' },
+                    { word: 'cat', ipa: '/kæt/', meaning: 'con mèo' },
+                    { word: 'water', ipa: '/ˈwɔːtə(r)/', meaning: 'nước' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'd', word1: 'ten', ipa1: '/ten/ (số 10)', word2: 'den', ipa2: '/den/ (hang thú)' },
+                    { compareSymbol: 'd', word1: 'write', ipa1: '/raɪt/ (viết)', word2: 'ride', ipa2: '/raɪd/ (lái xe)' }
+                ]
+            },
+            {
+                id: 'cons_d', symbol: 'd', category: 'consonant', subType: 'Âm bật lợi (Plosive)', voicing: 'voiced',
+                name: 'Âm /d/ hữu thanh',
+                mainExample: { word: 'dog', highlight: 'd', ipa: '/dɒɡ/', meaning: 'con chó' },
+                soundDemoWord: 'day', soundHint: 'Vị trí lưỡi giống /t/ nhưng có tiếng rung từ cổ họng',
+                lips: 'Môi mở tự nhiên.',
+                tongue: 'Đầu lưỡi chạm vào phần lợi sau răng cửa trên rồi bật xuống.',
+                airflow: 'Luồng hơi bật nhẹ, dây thanh quản RUNG.',
+                spelling: 'Chữ d (dog, door, sad), ed sau âm hữu thanh (played, lived).',
+                examples: [
+                    { word: 'door', ipa: '/dɔː(r)/', meaning: 'cánh cửa' },
+                    { word: 'dance', ipa: '/dɑːns/', meaning: 'nhảy múa' },
+                    { word: 'red', ipa: '/red/', meaning: 'màu đỏ' },
+                    { word: 'garden', ipa: '/ˈɡɑːdn/', meaning: 'khu vườn' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 't', word1: 'bad', ipa1: '/bæd/ (xấu)', word2: 'bat', ipa2: '/bæt/ (con dơi)' }
+                ]
+            },
+            {
+                id: 'cons_ch', symbol: 'tʃ', category: 'consonant', subType: 'Âm tắc xát (Affricate)', voicing: 'voiceless',
+                name: 'Âm /tʃ/ vô thanh',
+                mainExample: { word: 'chair', highlight: 'ch', ipa: '/tʃeə(r)/', meaning: 'cái ghế' },
+                soundDemoWord: 'cheese', soundHint: 'Chu môi và bật mạnh âm "ch" gió (không rung cổ)',
+                lips: 'Môi hơi chu tròn và đưa nhẹ về phía trước.',
+                tongue: 'Đầu lưỡi chạm phần lợi trên (như /t/) rồi lùi nhanh về sau tạo âm xát (/ʃ/).',
+                airflow: 'Bật hơi mạnh kết hợp tiếng xì gió, dây thanh KHÔNG rung.',
+                spelling: 'Thường gặp ở: ch (chair, teacher), tch (watch, kitchen), tu (future, picture).',
+                examples: [
+                    { word: 'cheese', ipa: '/tʃiːz/', meaning: 'phô mai' },
+                    { word: 'watch', ipa: '/wɒtʃ/', meaning: 'đồng hồ đeo tay' },
+                    { word: 'teacher', ipa: '/ˈtiːtʃə(r)/', meaning: 'giáo viên' },
+                    { word: 'future', ipa: '/ˈfjuːtʃə(r)/', meaning: 'tương lai' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'dʒ', word1: 'cheap', ipa1: '/tʃiːp/ (rẻ)', word2: 'jeep', ipa2: '/dʒiːp/ (xe Jeep)' },
+                    { compareSymbol: 'ʃ', word1: 'chair', ipa1: '/tʃeə(r)/ (cái ghế)', word2: 'share', ipa2: '/ʃeə(r)/ (chia sẻ)' }
+                ]
+            },
+            {
+                id: 'cons_dz', symbol: 'dʒ', category: 'consonant', subType: 'Âm tắc xát (Affricate)', voicing: 'voiced',
+                name: 'Âm /dʒ/ hữu thanh',
+                mainExample: { word: 'jump', highlight: 'j', ipa: '/dʒʌmp/', meaning: 'nhảy lên' },
+                soundDemoWord: 'job', soundHint: 'Chu môi như /tʃ/ nhưng phát ra âm "gi/dờ" có độ rung',
+                lips: 'Môi hơi chu tròn đưa về phía trước.',
+                tongue: 'Đầu lưỡi chạm lợi trên rồi bật ra kết hợp âm xát /ʒ/.',
+                airflow: 'Âm bật có độ vang, dây thanh quản RUNG rõ.',
+                spelling: 'Thường gặp ở: j (job, juice), g trước e/i/y (giant, page, gym), dge (bridge, fridge).',
+                examples: [
+                    { word: 'juice', ipa: '/dʒuːs/', meaning: 'nước ép' },
+                    { word: 'orange', ipa: '/ˈɒrɪndʒ/', meaning: 'quả cam' },
+                    { word: 'bridge', ipa: '/brɪdʒ/', meaning: 'cây cầu' },
+                    { word: 'giant', ipa: '/ˈdʒaɪənt/', meaning: 'khổng lồ' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'tʃ', word1: 'joke', ipa1: '/dʒəʊk/ (trò đùa)', word2: 'choke', ipa2: '/tʃəʊk/ (nghẹn)' }
+                ]
+            },
+            {
+                id: 'cons_k', symbol: 'k', category: 'consonant', subType: 'Âm bật ngạc mềm (Plosive)', voicing: 'voiceless',
+                name: 'Âm /k/ vô thanh',
+                mainExample: { word: 'cat', highlight: 'c', ipa: '/kæt/', meaning: 'con mèo' },
+                soundDemoWord: 'key', soundHint: 'Nâng cuống lưỡi chặn hơi rồi bật mạnh âm "kh/c"',
+                lips: 'Môi mở tự nhiên.',
+                tongue: 'Cuống lưỡi nâng cao chạm vào ngạc mềm (vòm họng sau) để chặn hơi rồi hạ nhanh.',
+                airflow: 'Bật hơi mạnh từ cuống họng, dây thanh KHÔNG rung.',
+                spelling: 'Thường gặp ở: c (cat, cup), k (key, book), ck (black, clock), ch (school, stomach), qu (/kw/ - queen).',
+                examples: [
+                    { word: 'key', ipa: '/kiː/', meaning: 'chìa khóa' },
+                    { word: 'school', ipa: '/skuːl/', meaning: 'trường học' },
+                    { word: 'black', ipa: '/blæk/', meaning: 'màu đen' },
+                    { word: 'cake', ipa: '/keɪk/', meaning: 'bánh ngọt' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ɡ', word1: 'cold', ipa1: '/kəʊld/ (lạnh)', word2: 'gold', ipa2: '/ɡəʊld/ (vàng)' },
+                    { compareSymbol: 'ɡ', word1: 'back', ipa1: '/bæk/ (lưng)', word2: 'bag', ipa2: '/bæɡ/ (cái túi)' }
+                ]
+            },
+            {
+                id: 'cons_g', symbol: 'ɡ', category: 'consonant', subType: 'Âm bật ngạc mềm (Plosive)', voicing: 'voiced',
+                name: 'Âm /ɡ/ hữu thanh',
+                mainExample: { word: 'go', highlight: 'g', ipa: '/ɡəʊ/', meaning: 'đi' },
+                soundDemoWord: 'girl', soundHint: 'Khẩu hình giống /k/ nhưng làm rung cổ họng như "g"',
+                lips: 'Môi mở tự nhiên.',
+                tongue: 'Cuống lưỡi nâng lên chạm ngạc mềm rồi hạ xuống bật âm.',
+                airflow: 'Luồng hơi bật nhẹ, dây thanh quản RUNG.',
+                spelling: 'Chữ g (go, green, big), gg (egg), gh (ghost). Lưu ý: g câm trong sign, foreign.',
+                examples: [
+                    { word: 'green', ipa: '/ɡriːn/', meaning: 'màu xanh lá' },
+                    { word: 'egg', ipa: '/eɡ/', meaning: 'quả trứng' },
+                    { word: 'dog', ipa: '/dɒɡ/', meaning: 'con chó' },
+                    { word: 'sugar', ipa: '/ˈʃʊɡə(r)/', meaning: 'đường' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'k', word1: 'glass', ipa1: '/ɡlɑːs/ (cái ly)', word2: 'class', ipa2: '/klɑːs/ (lớp học)' }
+                ]
+            },
+            {
+                id: 'cons_f', symbol: 'f', category: 'consonant', subType: 'Âm xát môi răng (Fricative)', voicing: 'voiceless',
+                name: 'Âm /f/ vô thanh',
+                mainExample: { word: 'fish', highlight: 'f', ipa: '/fɪʃ/', meaning: 'con cá' },
+                soundDemoWord: 'five', soundHint: 'Răng trên chạm nhẹ môi dưới và thổi hơi ra',
+                lips: 'Răng cửa hàm trên đặt nhẹ lên bề mặt môi dưới.',
+                tongue: 'Lưỡi thả lỏng tự nhiên.',
+                airflow: 'Đẩy luồng hơi liên tục qua khe hẹp giữa răng và môi, dây thanh KHÔNG rung.',
+                spelling: 'Thường gặp ở: f (fish, five), ff (coffee), ph (phone, photo), gh (laugh, enough).',
+                examples: [
+                    { word: 'five', ipa: '/faɪv/', meaning: 'số 5' },
+                    { word: 'phone', ipa: '/fəʊn/', meaning: 'điện thoại' },
+                    { word: 'coffee', ipa: '/ˈkɒfi/', meaning: 'cà phê' },
+                    { word: 'laugh', ipa: '/lɑːf/', meaning: 'cười' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'v', word1: 'fan', ipa1: '/fæn/ (cái quạt)', word2: 'van', ipa2: '/væn/ (xe tải nhỏ)' },
+                    { compareSymbol: 'p', word1: 'fast', ipa1: '/fɑːst/ (nhanh)', word2: 'past', ipa2: '/pɑːst/ (quá khứ)' }
+                ]
+            },
+            {
+                id: 'cons_v', symbol: 'v', category: 'consonant', subType: 'Âm xát môi răng (Fricative)', voicing: 'voiced',
+                name: 'Âm /v/ hữu thanh',
+                mainExample: { word: 'van', highlight: 'v', ipa: '/væn/', meaning: 'xe tải nhỏ' },
+                soundDemoWord: 'very', soundHint: 'Răng trên chạm môi dưới như /f/ nhưng rung môi và cổ họng',
+                lips: 'Răng cửa trên chạm nhẹ vào môi dưới, cảm nhận độ rung ở môi dưới.',
+                tongue: 'Lưỡi thả lỏng tự nhiên.',
+                airflow: 'Luồng hơi đi qua khe răng - môi kết hợp rung dây thanh quản.',
+                spelling: 'Chữ v (very, love, five), f trong từ "of" (/əv/).',
+                examples: [
+                    { word: 'very', ipa: '/ˈveri/', meaning: 'rất' },
+                    { word: 'love', ipa: '/lʌv/', meaning: 'yêu' },
+                    { word: 'voice', ipa: '/vɔɪs/', meaning: 'giọng nói' },
+                    { word: 'seven', ipa: '/ˈsevn/', meaning: 'số 7' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'f', word1: 'leave', ipa1: '/liːv/ (rời đi)', word2: 'leaf', ipa2: '/liːf/ (chiếc lá)' },
+                    { compareSymbol: 'w', word1: 'vest', ipa1: '/vest/ (áo ghi-lê)', word2: 'west', ipa2: '/west/ (hướng Tây)' }
+                ]
+            },
+            {
+                id: 'cons_th_voiceless', symbol: 'θ', category: 'consonant', subType: 'Âm xát răng (Dental)', voicing: 'voiceless',
+                name: 'Âm "th" vô thanh (/θ/)',
+                mainExample: { word: 'think', highlight: 'th', ipa: '/θɪŋk/', meaning: 'suy nghĩ' },
+                soundDemoWord: 'thank', soundHint: 'Đặt đầu lưỡi giữa hai hàm răng và thổi hơi nhẹ (không đọc thành "thờ")',
+                lips: 'Môi mở nhẹ tự nhiên.',
+                tongue: 'Đầu lưỡi đưa nhẹ ra đặt giữa hai hàm răng trên và dưới.',
+                airflow: 'Thổi luồng hơi nhẹ qua khe giữa lưỡi và răng trên, dây thanh KHÔNG rung.',
+                spelling: 'Luôn viết là th (think, thank, three, mouth, birthday).',
+                examples: [
+                    { word: 'three', ipa: '/θriː/', meaning: 'số 3' },
+                    { word: 'thank', ipa: '/θæŋk/', meaning: 'cảm ơn' },
+                    { word: 'mouth', ipa: '/maʊθ/', meaning: 'cái miệng' },
+                    { word: 'healthy', ipa: '/ˈhelθi/', meaning: 'khỏe mạnh' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 's', word1: 'think', ipa1: '/θɪŋk/ (suy nghĩ)', word2: 'sink', ipa2: '/sɪŋk/ (chìm, bồn rửa)' },
+                    { compareSymbol: 't', word1: 'three', ipa1: '/θriː/ (số 3)', word2: 'tree', ipa2: '/triː/ (cái cây)' }
+                ]
+            },
+            {
+                id: 'cons_th_voiced', symbol: 'ð', category: 'consonant', subType: 'Âm xát răng (Dental)', voicing: 'voiced',
+                name: 'Âm "th" hữu thanh (/ð/)',
+                mainExample: { word: 'this', highlight: 'th', ipa: '/ðɪs/', meaning: 'cái này' },
+                soundDemoWord: 'that', soundHint: 'Đặt đầu lưỡi giữa hai hàm răng như /θ/ nhưng làm rung đầu lưỡi và cổ họng',
+                lips: 'Môi mở nhẹ tự nhiên.',
+                tongue: 'Đầu lưỡi đặt nhẹ giữa hai hàm răng, cảm nhận tiếng rè nhẹ ở đầu lưỡi.',
+                airflow: 'Đẩy hơi kết hợp rung dây thanh quản rõ rệt.',
+                spelling: 'Luôn viết là th (this, that, the, mother, father, brother).',
+                examples: [
+                    { word: 'mother', ipa: '/ˈmʌðə(r)/', meaning: 'người mẹ' },
+                    { word: 'brother', ipa: '/ˈbrʌðə(r)/', meaning: 'anh/em trai' },
+                    { word: 'weather', ipa: '/ˈweðə(r)/', meaning: 'thời tiết' },
+                    { word: 'they', ipa: '/ðeɪ/', meaning: 'họ' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'd', word1: 'they', ipa1: '/ðeɪ/ (họ)', word2: 'day', ipa2: '/deɪ/ (ngày)' },
+                    { compareSymbol: 'z', word1: 'breathe', ipa1: '/briːð/ (thở)', word2: 'breeze', ipa2: '/briːz/ (gió nhẹ)' }
+                ]
+            },
+            {
+                id: 'cons_s', symbol: 's', category: 'consonant', subType: 'Âm xát lợi (Fricative)', voicing: 'voiceless',
+                name: 'Âm /s/ vô thanh',
+                mainExample: { word: 'sun', highlight: 's', ipa: '/sʌn/', meaning: 'mặt trời' },
+                soundDemoWord: 'see', soundHint: 'Khép nhẹ hai hàm răng và xì hơi như tiếng rắn kêu (không rung cổ)',
+                lips: 'Khóe môi hơi kéo nhẹ sang hai bên, hai hàm răng khép gần nhau.',
+                tongue: 'Đầu lưỡi hướng về phía lợi răng trên (không chạm hẳn), tạo rãnh nhỏ cho hơi thoát qua.',
+                airflow: 'Luồng hơi xì sắc nét qua kẽ răng, dây thanh KHÔNG rung.',
+                spelling: 'Thường gặp ở: s (sun, bus), ss (class), c trước e/i/y (city, nice), sc (science).',
+                examples: [
+                    { word: 'city', ipa: '/ˈsɪti/', meaning: 'thành phố' },
+                    { word: 'bus', ipa: '/bʌs/', meaning: 'xe buýt' },
+                    { word: 'sister', ipa: '/ˈsɪstə(r)/', meaning: 'chị/em gái' },
+                    { word: 'nice', ipa: '/naɪs/', meaning: 'đẹp, tốt' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'z', word1: 'sip', ipa1: '/sɪp/ (nhấp môi)', word2: 'zip', ipa2: '/zɪp/ (khóa kéo)' },
+                    { compareSymbol: 'ʃ', word1: 'see', ipa1: '/siː/ (nhìn)', word2: 'she', ipa2: '/ʃiː/ (cô ấy)' }
+                ]
+            },
+            {
+                id: 'cons_z', symbol: 'z', category: 'consonant', subType: 'Âm xát lợi (Fricative)', voicing: 'voiced',
+                name: 'Âm /z/ hữu thanh',
+                mainExample: { word: 'zoo', highlight: 'z', ipa: '/zuː/', meaning: 'sở thú' },
+                soundDemoWord: 'zero', soundHint: 'Khẩu hình giống /s/ nhưng tạo tiếng rè như ong kêu',
+                lips: 'Hai hàm răng khép gần nhau, môi hơi hé.',
+                tongue: 'Đặt giống âm /s/, tạo khe hẹp phía sau răng cửa trên.',
+                airflow: 'Luồng hơi đi qua kẽ răng kèm độ rung mạnh của dây thanh quản.',
+                spelling: 'Thường gặp ở: z (zoo, zero), zz (jazz), s giữa nguyên âm hoặc cuối từ (music, dogs, is).',
+                examples: [
+                    { word: 'zero', ipa: '/ˈzɪərəʊ/', meaning: 'số 0' },
+                    { word: 'music', ipa: '/ˈmjuːzɪk/', meaning: 'âm nhạc' },
+                    { word: 'easy', ipa: '/ˈiːzi/', meaning: 'dễ dàng' },
+                    { word: 'nose', ipa: '/nəʊz/', meaning: 'cái mũi' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 's', word1: 'prize', ipa1: '/praɪz/ (giải thưởng)', word2: 'price', ipa2: '/praɪs/ (giá cả)' }
+                ]
+            },
+            {
+                id: 'cons_sh', symbol: 'ʃ', category: 'consonant', subType: 'Âm xát ngạc cứng (Fricative)', voicing: 'voiceless',
+                name: 'Âm /ʃ/ vô thanh (s nặng)',
+                mainExample: { word: 'shoe', highlight: 'sh', ipa: '/ʃuː/', meaning: 'chiếc giày' },
+                soundDemoWord: 'she', soundHint: 'Chu tròn môi và thổi hơi như ra hiệu "suỵt" giữ im lặng',
+                lips: 'Môi chu tròn và đẩy nhẹ về phía trước.',
+                tongue: 'Thân lưỡi nâng cao hướng về vòm miệng cứng, đầu lưỡi hơi cong lên.',
+                airflow: 'Luồng hơi thoát ra dày và êm hơn /s/, dây thanh KHÔNG rung.',
+                spelling: 'Thường gặp ở: sh (she, fish), ti (nation, station), ci (special), s/ss (sugar, sure).',
+                examples: [
+                    { word: 'she', ipa: '/ʃiː/', meaning: 'cô ấy' },
+                    { word: 'fish', ipa: '/fɪʃ/', meaning: 'con cá' },
+                    { word: 'nation', ipa: '/ˈneɪʃn/', meaning: 'quốc gia' },
+                    { word: 'sugar', ipa: '/ˈʃʊɡə(r)/', meaning: 'đường' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 's', word1: 'ship', ipa1: '/ʃɪp/ (con tàu)', word2: 'sip', ipa2: '/sɪp/ (nhấp môi)' },
+                    { compareSymbol: 'tʃ', word1: 'wash', ipa1: '/wɒʃ/ (rửa)', word2: 'watch', ipa2: '/wɒtʃ/ (xem)' }
+                ]
+            },
+            {
+                id: 'cons_zh', symbol: 'ʒ', category: 'consonant', subType: 'Âm xát ngạc cứng (Fricative)', voicing: 'voiced',
+                name: 'Âm /ʒ/ hữu thanh',
+                mainExample: { word: 'television', highlight: 'si', ipa: '/ˈtelɪvɪʒn/', meaning: 'ti vi' },
+                soundDemoWord: 'vision', soundHint: 'Chu môi như /ʃ/ nhưng làm rung dây thanh quản',
+                lips: 'Môi chu tròn và nhô nhẹ về phía trước.',
+                tongue: 'Giống vị trí âm /ʃ/, thân lưỡi nâng gần vòm miệng.',
+                airflow: 'Luồng hơi đi qua kèm tiếng rung trầm của dây thanh quản.',
+                spelling: 'Thường gặp ở: si (television, decision), s (usually, measure, pleasure), ge (beige, garage).',
+                examples: [
+                    { word: 'usually', ipa: '/ˈjuːʒuəli/', meaning: 'thường xuyên' },
+                    { word: 'measure', ipa: '/ˈmeʒə(r)/', meaning: 'đo lường' },
+                    { word: 'decision', ipa: '/dɪˈsɪʒn/', meaning: 'quyết định' },
+                    { word: 'pleasure', ipa: '/ˈpleʒə(r)/', meaning: 'niềm vinh hạnh' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'dʒ', word1: 'version', ipa1: '/ˈvɜːʃn/ (phiên bản)', word2: 'virgin', ipa2: '/ˈvɜːdʒɪn/ (nguyên sơ)' }
+                ]
+            },
+            {
+                id: 'cons_m', symbol: 'm', category: 'consonant', subType: 'Âm mũi (Nasal)', voicing: 'voiced',
+                name: 'Âm mũi /m/',
+                mainExample: { word: 'man', highlight: 'm', ipa: '/mæn/', meaning: 'người đàn ông' },
+                soundDemoWord: 'mom', soundHint: 'Mím chặt hai môi và đẩy âm vang lên khoang mũi',
+                lips: 'Hai môi mím kín hoàn toàn để chặn hơi thoát qua miệng.',
+                tongue: 'Lưỡi thả lỏng nằm ở đáy miệng.',
+                airflow: 'Luồng hơi thoát qua đường mũi, dây thanh quản RUNG.',
+                spelling: 'Chữ m (man, time), mm (summer), mb (climb - b câm), mn (autumn - n câm).',
+                examples: [
+                    { word: 'mother', ipa: '/ˈmʌðə(r)/', meaning: 'người mẹ' },
+                    { word: 'summer', ipa: '/ˈsʌmə(r)/', meaning: 'mùa hè' },
+                    { word: 'time', ipa: '/taɪm/', meaning: 'thời gian' },
+                    { word: 'milk', ipa: '/mɪlk/', meaning: 'sữa' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'n', word1: 'mine', ipa1: '/maɪn/ (của tôi)', word2: 'nine', ipa2: '/naɪn/ (số 9)' }
+                ]
+            },
+            {
+                id: 'cons_n', symbol: 'n', category: 'consonant', subType: 'Âm mũi (Nasal)', voicing: 'voiced',
+                name: 'Âm mũi /n/',
+                mainExample: { word: 'no', highlight: 'n', ipa: '/nəʊ/', meaning: 'không' },
+                soundDemoWord: 'nice', soundHint: 'Đầu lưỡi chạm lợi trên và đẩy âm qua mũi',
+                lips: 'Môi mở tự nhiên.',
+                tongue: 'Đầu lưỡi áp chặt vào phần lợi ngay sau răng cửa trên.',
+                airflow: 'Hơi thoát qua mũi, dây thanh quản RUNG.',
+                spelling: 'Chữ n (no, ten), nn (sunny), kn (know, knife - k câm).',
+                examples: [
+                    { word: 'nice', ipa: '/naɪs/', meaning: 'tốt đẹp' },
+                    { word: 'sunny', ipa: '/ˈsʌni/', meaning: 'có nắng' },
+                    { word: 'know', ipa: '/nəʊ/', meaning: 'biết' },
+                    { word: 'ten', ipa: '/ten/', meaning: 'số 10' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'ŋ', word1: 'sin', ipa1: '/sɪn/ (tội lỗi)', word2: 'sing', ipa2: '/sɪŋ/ (ca hát)' }
+                ]
+            },
+            {
+                id: 'cons_ng', symbol: 'ŋ', category: 'consonant', subType: 'Âm mũi (Nasal)', voicing: 'voiced',
+                name: 'Âm mũi /ŋ/ (như "ng")',
+                mainExample: { word: 'sing', highlight: 'ng', ipa: '/sɪŋ/', meaning: 'ca hát' },
+                soundDemoWord: 'song', soundHint: 'Nâng cuống lưỡi chạm ngạc mềm và ngân âm qua mũi',
+                lips: 'Môi mở tự nhiên, không khép miệng.',
+                tongue: 'Cuống lưỡi nâng cao chạm ngạc mềm, đầu lưỡi hạ thấp.',
+                airflow: 'Âm ngân vang trong khoang mũi, dây thanh quản RUNG.',
+                spelling: 'Thường gặp ở: ng (sing, long, king), n trước k/g (think, bank, finger).',
+                examples: [
+                    { word: 'song', ipa: '/sɒŋ/', meaning: 'bài hát' },
+                    { word: 'morning', ipa: '/ˈmɔːnɪŋ/', meaning: 'buổi sáng' },
+                    { word: 'think', ipa: '/θɪŋk/', meaning: 'suy nghĩ' },
+                    { word: 'bank', ipa: '/bæŋk/', meaning: 'ngân hàng' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'n', word1: 'thin', ipa1: '/θɪn/ (mỏng, gầy)', word2: 'thing', ipa2: '/θɪŋ/ (đồ vật)' }
+                ]
+            },
+            {
+                id: 'cons_h', symbol: 'h', category: 'consonant', subType: 'Âm xát thanh hầu (Glottal)', voicing: 'voiceless',
+                name: 'Âm /h/ vô thanh',
+                mainExample: { word: 'hat', highlight: 'h', ipa: '/hæt/', meaning: 'cái mũ' },
+                soundDemoWord: 'hello', soundHint: 'Hà hơi nhẹ từ cổ họng như khi làm mờ mặt kính',
+                lips: 'Môi mở tự nhiên theo nguyên âm đứng sau nó.',
+                tongue: 'Lưỡi thả lỏng tự nhiên ở đáy miệng.',
+                airflow: 'Đẩy luồng hơi nhẹ từ thanh quản ra ngoài, dây thanh KHÔNG rung.',
+                spelling: 'Chữ h (hat, house), wh (who, whose). Lưu ý: h câm trong hour, honest.',
+                examples: [
+                    { word: 'house', ipa: '/haʊs/', meaning: 'ngôi nhà' },
+                    { word: 'happy', ipa: '/ˈhæpi/', meaning: 'vui vẻ' },
+                    { word: 'who', ipa: '/huː/', meaning: 'ai' },
+                    { word: 'behind', ipa: '/bɪˈhaɪnd/', meaning: 'phía sau' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'Ø', word1: 'hat', ipa1: '/hæt/ (cái mũ)', word2: 'at', ipa2: '/æt/ (ở tại)' }
+                ]
+            },
+            {
+                id: 'cons_l', symbol: 'l', category: 'consonant', subType: 'Âm tiếp cận bên (Lateral)', voicing: 'voiced',
+                name: 'Âm /l/ hữu thanh',
+                mainExample: { word: 'leg', highlight: 'l', ipa: '/leɡ/', meaning: 'cái chân' },
+                soundDemoWord: 'love', soundHint: 'Đầu lưỡi uốn chạm lợi trên, đặc biệt lưu ý âm /l/ cuối từ (Dark L)',
+                lips: 'Môi mở tự nhiên.',
+                tongue: 'Đầu lưỡi chạm chắc vào phần lợi ngay sau răng cửa trên; ở cuối từ (ball, milk), giữ đầu lưỡi chạm lợi trên.',
+                airflow: 'Luồng hơi thoát ra hai bên rìa lưỡi, dây thanh quản RUNG.',
+                spelling: 'Chữ l (leg, love), ll (ball, yellow). Lưu ý: l câm trong walk, talk, half.',
+                examples: [
+                    { word: 'love', ipa: '/lʌv/', meaning: 'yêu' },
+                    { word: 'yellow', ipa: '/ˈjeləʊ/', meaning: 'màu vàng' },
+                    { word: 'ball', ipa: '/bɔːl/', meaning: 'quả bóng' },
+                    { word: 'milk', ipa: '/mɪlk/', meaning: 'sữa' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'r', word1: 'light', ipa1: '/laɪt/ (ánh sáng)', word2: 'right', ipa2: '/raɪt/ (đúng, bên phải)' },
+                    { compareSymbol: 'n', word1: 'low', ipa1: '/ləʊ/ (thấp)', word2: 'no', ipa2: '/nəʊ/ (không)' }
+                ]
+            },
+            {
+                id: 'cons_r', symbol: 'r', category: 'consonant', subType: 'Âm tiếp cận (Approximant)', voicing: 'voiced',
+                name: 'Âm /r/ hữu thanh',
+                mainExample: { word: 'red', highlight: 'r', ipa: '/red/', meaning: 'màu đỏ' },
+                soundDemoWord: 'run', soundHint: 'Chu nhẹ môi và uốn cong đầu lưỡi về sau (không rung lưỡi như tiếng Việt)',
+                lips: 'Môi hơi chu tròn và đưa nhẹ về phía trước.',
+                tongue: 'Đầu lưỡi uốn cong lên hướng về vòm miệng nhưng TUYỆT ĐỐI KHÔNG chạm vào vòm miệng.',
+                airflow: 'Luồng hơi đi êm qua khoang miệng, dây thanh quản RUNG.',
+                spelling: 'Chữ r (red, rain), rr (sorry), wr (write, wrong - w câm).',
+                examples: [
+                    { word: 'rain', ipa: '/reɪn/', meaning: 'cơn mưa' },
+                    { word: 'sorry', ipa: '/ˈsɒri/', meaning: 'xin lỗi' },
+                    { word: 'write', ipa: '/raɪt/', meaning: 'viết' },
+                    { word: 'green', ipa: '/ɡriːn/', meaning: 'màu xanh lá' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'l', word1: 'read', ipa1: '/riːd/ (đọc)', word2: 'lead', ipa2: '/liːd/ (dẫn dắt)' }
+                ]
+            },
+            {
+                id: 'cons_w', symbol: 'w', category: 'consonant', subType: 'Âm bán nguyên âm (Semi-vowel)', voicing: 'voiced',
+                name: 'Âm /w/ hữu thanh',
+                mainExample: { word: 'wet', highlight: 'w', ipa: '/wet/', meaning: 'ẩm ướt' },
+                soundDemoWord: 'we', soundHint: 'Chu tròn môi nhỏ như đọc /uː/ rồi mở nhanh sang nguyên âm sau',
+                lips: 'Môi chu tròn nhỏ và nhô ra trước như âm /uː/, sau đó mở nhanh.',
+                tongue: 'Cuống lưỡi nâng nhẹ về phía ngạc mềm.',
+                airflow: 'Âm lướt nhanh, mượt mà, dây thanh quản RUNG.',
+                spelling: 'Thường gặp ở: w (we, water), wh (what, where), qu (/kw/ - quick), o (one, once).',
+                examples: [
+                    { word: 'water', ipa: '/ˈwɔːtə(r)/', meaning: 'nước' },
+                    { word: 'where', ipa: '/weə(r)/', meaning: 'ở đâu' },
+                    { word: 'quick', ipa: '/kwɪk/', meaning: 'nhanh chóng' },
+                    { word: 'one', ipa: '/wʌn/', meaning: 'số 1' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'v', word1: 'wine', ipa1: '/waɪn/ (rượu vang)', word2: 'vine', ipa2: '/vaɪn/ (cây nho)' }
+                ]
+            },
+            {
+                id: 'cons_j', symbol: 'j', category: 'consonant', subType: 'Âm bán nguyên âm (Semi-vowel)', voicing: 'voiced',
+                name: 'Âm /j/ hữu thanh (đọc như "y")',
+                mainExample: { word: 'yes', highlight: 'y', ipa: '/jes/', meaning: 'vâng, có' },
+                soundDemoWord: 'you', soundHint: 'Ký hiệu là /j/ nhưng đọc giống âm "y" trong "yêu"',
+                lips: 'Môi hơi kéo nhẹ sang hai bên như khi đọc /iː/.',
+                tongue: 'Thân lưỡi nâng cao gần vòm miệng cứng rồi hạ nhanh xuống nguyên âm tiếp theo.',
+                airflow: 'Âm lướt nhanh, nhẹ nhàng, dây thanh quản RUNG.',
+                spelling: 'Thường gặp ở: y đầu từ (yes, you, yellow), u/ew/eu ẩn âm /j/ (music /ˈmjuːzɪk/, new /njuː/).',
+                examples: [
+                    { word: 'you', ipa: '/juː/', meaning: 'bạn' },
+                    { word: 'yellow', ipa: '/ˈjeləʊ/', meaning: 'màu vàng' },
+                    { word: 'music', ipa: '/ˈmjuːzɪk/', meaning: 'âm nhạc' },
+                    { word: 'student', ipa: '/ˈstjuːdnt/', meaning: 'học sinh' }
+                ],
+                minimalPairs: [
+                    { compareSymbol: 'dʒ', word1: 'yet', ipa1: '/jet/ (chưa)', word2: 'jet', ipa2: '/dʒet/ (máy bay phản lực)' }
+                ]
+            }
+        ];
+
+        // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+        let state = {
+            accent: 'en-US', // 'en-US' hoặc 'en-GB'
+            rate: 1.0,       // 1.0 hoặc 0.7
+            mastered: [],    // Mảng ID các âm đã thuộc
+            quizScore: 0,    // Tổng điểm Quiz
+            quizStreak: 0,   // Chuỗi trả lời đúng liên tiếp
+            currentModalSound: null,
+            currentQuiz: null,
+            quizAnswered: false
+        };
+
+        // Khởi tạo từ localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('ipa_master_vn_state');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.mastered = Array.isArray(parsed.mastered) ? parsed.mastered : [];
+                    state.quizScore = typeof parsed.quizScore === 'number' ? parsed.quizScore : 0;
+                    state.accent = parsed.accent || 'en-US';
+                }
+                const savedTheme = localStorage.getItem('ipa_master_theme');
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {
+                console.warn('Không thể tải dữ liệu lưu trữ:', e);
+            }
+            updateProgressUI();
+            updateAccentUI();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('ipa_master_vn_state', JSON.stringify({
+                    mastered: state.mastered,
+                    quizScore: state.quizScore,
+                    accent: state.accent
+                }));
+            } catch (e) {
+                console.warn('Không thể lưu dữ liệu:', e);
+            }
+            updateProgressUI();
+        }
+
+        // ==================== WEB SPEECH API (PHÁT ÂM) ====================
+        let availableVoices = [];
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                availableVoices = window.speechSynthesis.getVoices();
+            }
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function speakText(text, btnElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt của bạn không hỗ trợ tính năng đọc giọng nói.', 'error');
+                return;
+            }
+
+            // Dừng phát âm đang chạy
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = state.accent;
+            utterance.rate = state.rate;
+            utterance.pitch = 1.0;
+
+            // Tìm giọng đọc tự nhiên nhất phù hợp với en-US hoặc en-GB
+            if (availableVoices.length > 0) {
+                const exactVoices = availableVoices.filter(v => v.lang.replace('_', '-') === state.accent);
+                const preferredVoice = exactVoices.find(v => v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha') || v.name.includes('Daniel')) || exactVoices[0];
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+            }
+
+            if (btnElement) {
+                btnElement.classList.add('speaking-active');
+                utterance.onend = () => btnElement.classList.remove('speaking-active');
+                utterance.onerror = () => btnElement.classList.remove('speaking-active');
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ==================== ĐIỀU KHIỂN GIAO DIỆN ====================
+        function setAccent(accent) {
+            state.accent = accent;
+            updateAccentUI();
+            saveState();
+            showToast(`Đã chuyển sang giọng ${accent === 'en-US' ? 'Mỹ (US)' : 'Anh (UK)'}`);
+        }
+
+        function updateAccentUI() {
+            const btnUs = document.getElementById('btn-accent-us');
+            const btnGb = document.getElementById('btn-accent-gb');
+            const activeClass = ['bg-white', 'dark:bg-slate-600', 'text-blue-600', 'dark:text-blue-300', 'shadow-sm'];
+            const inactiveClass = ['text-slate-600', 'dark:text-slate-300'];
+
+            if (state.accent === 'en-US') {
+                btnUs.classList.add(...activeClass);
+                btnUs.classList.remove(...inactiveClass);
+                btnGb.classList.remove(...activeClass);
+                btnGb.classList.add(...inactiveClass);
+            } else {
+                btnGb.classList.add(...activeClass);
+                btnGb.classList.remove(...inactiveClass);
+                btnUs.classList.remove(...activeClass);
+                btnUs.classList.add(...inactiveClass);
+            }
+        }
+
+        function toggleSpeed() {
+            state.rate = state.rate === 1.0 ? 0.7 : 1.0;
+            document.getElementById('speed-label').textContent = state.rate.toFixed(1) + 'x';
+            showToast(`Tốc độ đọc: ${state.rate === 0.7 ? 'Chậm (0.7x) - Dễ nghe rõ âm' : 'Bình thường (1.0x)'}`);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('ipa_master_theme', isDark ? 'dark' : 'light');
+        }
+
+        function switchTab(tabName) {
+            const viewChart = document.getElementById('view-chart');
+            const viewQuiz = document.getElementById('view-quiz');
+            const tabChart = document.getElementById('tab-chart');
+            const tabQuiz = document.getElementById('tab-quiz');
+
+            if (tabName === 'chart') {
+                viewChart.classList.remove('hidden');
+                viewQuiz.classList.add('hidden');
+                tabChart.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white shadow-sm transition-all flex items-center gap-2';
+                tabQuiz.className = 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition-all flex items-center gap-2';
+            } else {
+                viewChart.classList.add('hidden');
+                viewQuiz.classList.remove('hidden');
+                tabQuiz.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white shadow-sm transition-all flex items-center gap-2';
+                tabChart.className = 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition-all flex items-center gap-2';
+                if (!state.currentQuiz) {
+                    generateQuizQuestion();
+                }
+            }
+        }
+
+        function filterCategory(category) {
+            const sections = ['monophthong', 'diphthong', 'consonant'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                if (category === 'all' || category === sec) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            // Cập nhật trạng thái nút lọc
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('ring-2', 'ring-blue-500', 'ring-offset-1', 'dark:ring-offset-slate-900');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-1', 'dark:ring-offset-slate-900');
+                }
+            });
+        }
+
+        function updateProgressUI() {
+            const count = state.mastered.length;
+            const percent = Math.round((count / IPA_DATA.length) * 100);
+            document.getElementById('mastered-count').textContent = count;
+            document.getElementById('mastered-bar').style.width = `${percent}%`;
+            document.getElementById('quiz-score-badge').textContent = state.quizScore;
+            document.getElementById('quiz-total-score').textContent = state.quizScore;
+            document.getElementById('quiz-streak').textContent = `${state.quizStreak} 🔥`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-rose-600' : 'bg-slate-800 dark:bg-slate-700';
+            toast.className = `${bgColor} text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        // ==================== RENDER BẢNG 44 ÂM IPA ====================
+        function highlightWordPart(word, part) {
+            if (!part) return word;
+            const idx = word.toLowerCase().indexOf(part.toLowerCase());
+            if (idx === -1) return word;
+            const before = word.slice(0, idx);
+            const match = word.slice(idx, idx + part.length);
+            const after = word.slice(idx + part.length);
+            return `${before}<span class="text-blue-600 dark:text-blue-400 font-extrabold underline decoration-2 underline-offset-2">${match}</span>${after}`;
+        }
+
+        function renderIPAChart() {
+            const grids = {
+                monophthong: document.getElementById('grid-monophthong'),
+                diphthong: document.getElementById('grid-diphthong'),
+                consonant: document.getElementById('grid-consonant')
+            };
+
+            Object.values(grids).forEach(g => g.innerHTML = '');
+
+            IPA_DATA.forEach(item => {
+                const isMastered = state.mastered.includes(item.id);
+                
+                // Màu sắc phân biệt nhóm âm
+                let cardAccentBorder = 'border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500';
+                let symbolColor = 'text-slate-900 dark:text-white';
+                let voicingDot = '';
+
+                if (item.category === 'monophthong') {
+                    symbolColor = 'text-amber-600 dark:text-amber-400';
+                } else if (item.category === 'diphthong') {
+                    symbolColor = 'text-orange-600 dark:text-orange-400';
+                } else if (item.category === 'consonant') {
+                    if (item.voicing === 'voiceless') {
+                        symbolColor = 'text-rose-600 dark:text-rose-400';
+                        voicingDot = `<span title="Âm vô thanh (Không rung cổ)" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>`;
+                    } else {
+                        symbolColor = 'text-emerald-600 dark:text-emerald-400';
+                        voicingDot = `<span title="Âm hữu thanh (Rung cổ)" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>`;
+                    }
+                }
+
+                if (isMastered) {
+                    cardAccentBorder = 'border-emerald-400 dark:border-emerald-500/70 bg-emerald-50/30 dark:bg-emerald-900/10';
+                }
+
+                const card = document.createElement('div');
+                card.className = `group relative bg-white dark:bg-slate-800 rounded-2xl p-3.5 border ${cardAccentBorder} shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between select-none`;
+                card.onclick = () => openModal(item.id);
+
+                card.innerHTML = `
+                    <!-- Hàng trên: Ký hiệu IPA + Dấu hiệu Vô/Hữu thanh + Nút loa nhanh -->
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-ipa text-3xl sm:text-4xl font-extrabold tracking-tight ${symbolColor}">
+                                ${item.symbol}
+                            </span>
+                            ${voicingDot}
+                        </div>
+
+                        <div class="flex items-center gap-1">
+                            ${isMastered ? `<span title="Đã thuộc" class="text-emerald-500"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg></span>` : ''}
+                            <button type="button" onclick="event.stopPropagation(); speakText('${item.mainExample.word}', this)" title="Nghe từ mẫu: ${item.mainExample.word}" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-slate-600 dark:text-slate-300 transition-colors">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07l-1.41-1.41a3 3 0 0 0 0-4.24l1.41-1.42z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hàng giữa: Phân loại ngắn -->
+                    <div class="mt-2">
+                        <div class="text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">${item.name}</div>
+                    </div>
+
+                    <!-- Hàng dưới: Từ ví dụ + Phiên âm + Nghĩa -->
+                    <div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/70">
+                        <div class="flex items-baseline justify-between gap-1">
+                            <span class="text-base font-bold text-slate-800 dark:text-slate-100">
+                                ${highlightWordPart(item.mainExample.word, item.mainExample.highlight)}
+                            </span>
+                            <span class="font-ipa text-xs text-slate-500 dark:text-slate-400">
+                                ${item.mainExample.ipa}
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                            ${item.mainExample.meaning}
+                        </div>
+                    </div>
+                `;
+
+                grids[item.category].appendChild(card);
+            });
+        }
+
+        // ==================== MODAL CHI TIẾT KHẨU HÌNH MIỆNG ====================
+        function openModal(soundId) {
+            const sound = IPA_DATA.find(s => s.id === soundId);
+            if (!sound) return;
+
+            state.currentModalSound = sound;
+
+            // Tự động phát âm từ mẫu chính khi mở
+            speakText(sound.mainExample.word);
+
+            // Cập nhật Header Modal
+            document.getElementById('modal-symbol').textContent = `/${sound.symbol}/`;
+            document.getElementById('modal-title').textContent = sound.name;
+            document.getElementById('modal-category-badge').textContent = sound.subType;
+
+            const voicingBadge = document.getElementById('modal-voicing-badge');
+            const headerBg = document.getElementById('modal-header-bg');
+
+            if (sound.category === 'consonant') {
+                voicingBadge.classList.remove('hidden');
+                if (sound.voicing === 'voiceless') {
+                    voicingBadge.textContent = 'Vô thanh (Không rung cổ)';
+                    voicingBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/40 text-white';
+                    headerBg.className = 'px-6 py-5 bg-gradient-to-r from-rose-600 to-pink-600 text-white flex items-center justify-between';
+                } else {
+                    voicingBadge.textContent = 'Hữu thanh (Rung cổ)';
+                    voicingBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/40 text-white';
+                    headerBg.className = 'px-6 py-5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between';
+                }
+            } else {
+                voicingBadge.classList.add('hidden');
+                headerBg.className = sound.category === 'monophthong'
+                    ? 'px-6 py-5 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex items-center justify-between'
+                    : 'px-6 py-5 bg-gradient-to-r from-orange-600 to-red-600 text-white flex items-center justify-between';
+            }
+
+            // Nút nghe âm mẫu & Gợi ý
+            const btnSound = document.getElementById('modal-btn-sound');
+            btnSound.onclick = () => speakText(sound.soundDemoWord, btnSound);
+            document.getElementById('modal-sound-hint').textContent = sound.soundHint;
+
+            // Khẩu hình miệng
+            document.getElementById('modal-lips').textContent = sound.lips;
+            document.getElementById('modal-tongue').textContent = sound.tongue;
+            document.getElementById('modal-airflow').textContent = sound.airflow;
+            document.getElementById('modal-spelling').textContent = sound.spelling;
+
+            // Danh sách từ ví dụ
+            const examplesContainer = document.getElementById('modal-examples');
+            examplesContainer.innerHTML = '';
+            sound.examples.forEach(ex => {
+                const exBtn = document.createElement('button');
+                exBtn.type = 'button';
+                exBtn.onclick = () => speakText(ex.word, exBtn);
+                exBtn.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-blue-50 dark:hover:bg-blue-900/30 border border-slate-200 dark:border-slate-700 transition-colors text-left group';
+                exBtn.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-800 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">${ex.word}</span>
+                            <span class="font-ipa text-xs text-slate-500 dark:text-slate-400">${ex.ipa}</span>
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${ex.meaning}</div>
+                    </div>
+                    <span class="p-2 rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07l-1.41-1.41a3 3 0 0 0 0-4.24l1.41-1.42z"/></svg>
+                    </span>
+                `;
+                examplesContainer.appendChild(exBtn);
+            });
+
+            // Minimal Pairs
+            const mpSection = document.getElementById('modal-minimal-section');
+            const mpContainer = document.getElementById('modal-minimal-pairs');
+            mpContainer.innerHTML = '';
+
+            if (sound.minimalPairs && sound.minimalPairs.length > 0) {
+                mpSection.classList.remove('hidden');
+                sound.minimalPairs.forEach(mp => {
+                    const row = document.createElement('div');
+                    row.className = 'grid grid-cols-11 items-center gap-2 p-2.5 rounded-xl bg-rose-50/50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-800/30 text-xs';
+                    row.innerHTML = `
+                        <button type="button" onclick="speakText('${mp.word1}', this)" class="col-span-5 flex items-center justify-between p-2 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors">
+                            <div class="text-left">
+                                <div class="font-bold text-blue-600 dark:text-blue-400 text-sm">${mp.word1} <span class="font-ipa text-[11px] text-slate-400">/${sound.symbol}/</span></div>
+                                <div class="text-slate-500 dark:text-slate-400 text-[11px]">${mp.ipa1}</div>
+                            </div>
+                            <svg class="w-4 h-4 text-blue-500 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+                        </button>
+                        
+                        <div class="col-span-1 text-center font-bold text-slate-400">VS</div>
+
+                        <button type="button" onclick="speakText('${mp.word2}', this)" class="col-span-5 flex items-center justify-between p-2 rounded-lg bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors">
+                            <div class="text-left">
+                                <div class="font-bold text-rose-600 dark:text-rose-400 text-sm">${mp.word2} <span class="font-ipa text-[11px] text-slate-400">/${mp.compareSymbol}/</span></div>
+                                <div class="text-slate-500 dark:text-slate-400 text-[11px]">${mp.ipa2}</div>
+                            </div>
+                            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+                        </button>
+                    `;
+                    mpContainer.appendChild(row);
+                });
+            } else {
+                mpSection.classList.add('hidden');
+            }
+
+            updateModalMasterButton();
+            document.getElementById('ipa-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('ipa-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            state.currentModalSound = null;
+        }
+
+        function updateModalMasterButton() {
+            if (!state.currentModalSound) return;
+            const isMastered = state.mastered.includes(state.currentModalSound.id);
+            const btn = document.getElementById('modal-btn-master');
+            const text = document.getElementById('modal-master-text');
+
+            if (isMastered) {
+                btn.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white border border-emerald-600 text-sm font-semibold flex items-center gap-2 shadow-sm transition-all';
+                text.textContent = 'Đã thuộc âm này ✓';
+            } else {
+                btn.className = 'px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-sm font-semibold flex items-center gap-2 transition-all';
+                text.textContent = 'Đánh dấu đã thuộc';
+            }
+        }
+
+        function toggleMasterCurrentSound() {
+            if (!state.currentModalSound) return;
+            const id = state.currentModalSound.id;
+            const idx = state.mastered.indexOf(id);
+
+            if (idx === -1) {
+                state.mastered.push(id);
+                showToast(`Đã đánh dấu thuộc âm /${state.currentModalSound.symbol}/!`);
+            } else {
+                state.mastered.splice(idx, 1);
+                showToast(`Đã bỏ đánh dấu âm /${state.currentModalSound.symbol}/`);
+            }
+
+            saveState();
+            updateModalMasterButton();
+            renderIPAChart();
+        }
+
+        // ==================== CHẾ ĐỘ LUYỆN NGHE & TRẮC NGHIỆM (QUIZ) ====================
+        function generateQuizQuestion() {
+            const mode = document.getElementById('quiz-mode-select').value;
+            let pool = [...IPA_DATA];
+
+            if (mode === 'vowels') {
+                pool = IPA_DATA.filter(s => s.category === 'monophthong' || s.category === 'diphthong');
+            } else if (mode === 'consonants') {
+                pool = IPA_DATA.filter(s => s.category === 'consonant');
+            } else if (mode === 'confusing') {
+                pool = IPA_DATA.filter(s => s.minimalPairs && s.minimalPairs.length > 0);
+            }
+
+            // Chọn ngẫu nhiên 1 âm làm đáp án đúng
+            const target = pool[Math.floor(Math.random() * pool.length)];
+
+            // Tạo 3 đáp án nhiễu (ưu tiên cặp âm dễ nhầm lẫn nếu có)
+            let distractors = [];
+            if (target.minimalPairs && target.minimalPairs.length > 0) {
+                target.minimalPairs.forEach(mp => {
+                    const found = IPA_DATA.find(item => item.symbol === mp.compareSymbol);
+                    if (found && found.id !== target.id && !distractors.some(d => d.id === found.id)) {
+                        distractors.push(found);
+                    }
+                });
+            }
+
+            // Bổ sung thêm các âm cùng nhóm cho đủ 3 đáp án nhiễu
+            const sameCategoryPool = IPA_DATA.filter(s => s.id !== target.id && !distractors.some(d => d.id === s.id));
+            while (distractors.length < 3 && sameCategoryPool.length > 0) {
+                const randIdx = Math.floor(Math.random() * sameCategoryPool.length);
+                distractors.push(sameCategoryPool.splice(randIdx, 1)[0]);
+            }
+
+            // Trộn ngẫu nhiên 4 đáp án
+            const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+            state.currentQuiz = {
+                target,
+                options
+            };
+            state.quizAnswered = false;
+
+            // Hiển thị lên UI
+            document.getElementById('quiz-word-display').innerHTML = highlightWordPart(target.mainExample.word, target.mainExample.highlight);
+            document.getElementById('quiz-word-meaning').textContent = `${target.mainExample.meaning}`;
+            
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.classList.add('hidden');
+            document.getElementById('btn-next-question').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.id = opt.id;
+                btn.onclick = () => checkQuizAnswer(opt.id);
+                btn.className = 'quiz-opt-btn p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/60 hover:bg-blue-50 dark:hover:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 transition-all flex flex-col items-center justify-center gap-1 group';
+                btn.innerHTML = `
+                    <span class="font-ipa text-3xl font-extrabold text-slate-800 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">/${opt.symbol}/</span>
+                    <span class="text-xs text-slate-400 dark:text-slate-400">${opt.name}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Tự động đọc từ mẫu
+            setTimeout(() => playQuizAudio(), 250);
+        }
+
+        function playQuizAudio() {
+            if (!state.currentQuiz) return;
+            const btn = document.getElementById('btn-quiz-play');
+            speakText(state.currentQuiz.target.mainExample.word, btn);
+        }
+
+        function checkQuizAnswer(selectedId) {
+            if (state.quizAnswered || !state.currentQuiz) return;
+            state.quizAnswered = true;
+
+            const target = state.currentQuiz.target;
+            const isCorrect = selectedId === target.id;
+            const feedbackEl = document.getElementById('quiz-feedback');
+
+            document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                btn.disabled = true;
+                const btnId = btn.dataset.id;
+                if (btnId === target.id) {
+                    btn.className = 'quiz-opt-btn p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 border-2 border-emerald-500 text-emerald-700 dark:text-emerald-300 flex flex-col items-center justify-center gap-1';
+                } else if (btnId === selectedId && !isCorrect) {
+                    btn.className = 'quiz-opt-btn p-4 rounded-2xl bg-rose-50 dark:bg-rose-900/30 border-2 border-rose-500 text-rose-700 dark:text-rose-300 flex flex-col items-center justify-center gap-1';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            feedbackEl.classList.remove('hidden');
+            if (isCorrect) {
+                state.quizScore += 10;
+                state.quizStreak += 1;
+                feedbackEl.className = 'p-4 rounded-2xl text-sm font-medium bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+                feedbackEl.innerHTML = `🎉 <strong>Chính xác!</strong> Từ <strong>${target.mainExample.word}</strong> có phiên âm đầy đủ là <span class="font-ipa font-bold">${target.mainExample.ipa}</span> (${target.name}).`;
+            } else {
+                state.quizStreak = 0;
+                feedbackEl.className = 'p-4 rounded-2xl text-sm font-medium bg-rose-50 dark:bg-rose-900/30 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+                feedbackEl.innerHTML = `❌ <strong>Chưa đúng rồi!</strong> Đáp án đúng là <span class="font-ipa font-bold text-base">/${target.symbol}/</span> — Phiên âm của <strong>${target.mainExample.word}</strong> là <span class="font-ipa font-bold">${target.mainExample.ipa}</span>.`;
+            }
+
+            saveState();
+            document.getElementById('btn-next-question').classList.remove('hidden');
+        }
+
+        // Hỗ trợ phím tắt (ESC đóng modal, Space nghe lại âm trong Quiz)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            } else if (e.code === 'Space' && !document.getElementById('view-quiz').classList.contains('hidden')) {
+                e.preventDefault();
+                playQuizAudio();
+            }
+        });
+
+        // Khởi chạy ứng dụng khi tải trang xong
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderIPAChart();
+            filterCategory('all');
+        });
+    </script>
+</body>
+</html>
